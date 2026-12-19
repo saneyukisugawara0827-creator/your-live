@@ -2,410 +2,786 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="yourmail Live">
 <title>yourmail Live</title>
-<link rel="apple-touch-icon" href="logo.png.JPG">
+<link id="apple-touch-icon" rel="apple-touch-icon" href="">
+<link id="favicon" rel="icon" href="">
 <style>
-:root{--bg:#0f0f0f;--c:#1c1c1c;--c2:#282828;--r:#ff0033;--g:#ffd700;--gr:#2ba640;--s:#aaa}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:#fff;padding-bottom:130px;user-select:none}
-button,input,select,textarea{border:none;outline:none;border-radius:8px;font-size:14px}
-button{cursor:pointer;font-weight:700}
-header{position:sticky;top:0;z-index:100;background:#0f0f0f;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
-.logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
-.bi{background:var(--c2);color:#fff;padding:7px 10px;font-size:12px;white-space:nowrap}
-main{padding:12px;max-width:600px;margin:auto}
-.tab{display:none}.tab.active{display:block}
-.grid{display:grid;grid-template-columns:1fr;gap:12px}
-.card{background:var(--c);border-radius:12px;overflow:hidden;border:1px solid #2a2a2a}
-.tw{position:relative;aspect-ratio:16/9;background:#000}
-.tw img{width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.8);padding:2px 6px;border-radius:4px;font-size:11px}
-.s-feed{height:calc(100vh - 125px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:14px;background:#000}
-.s-item{position:relative;height:100%;width:100%;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center}
-.s-item video{width:100%;height:100%;object-fit:cover}
-.s-ov{position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(0,0,0,.85));display:flex;flex-direction:column;justify-content:flex-end;padding:16px;pointer-events:none}
-.s-act{position:absolute;right:12px;bottom:80px;display:flex;flex-direction:column;gap:14px;pointer-events:auto}
-.s-btn{background:rgba(0,0,0,.6);color:#fff;width:44px;height:44px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px}
-.stage{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-bottom:8px}
-#lv{width:100%;height:100%;object-fit:cover}
-.ro{position:absolute;inset:0;background:radial-gradient(#2a1a1f,#0f0f0f);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px}.ro.active{display:flex}
-.lb{position:absolute;top:8px;left:8px;background:var(--r);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700}
-.vc{position:absolute;top:8px;left:72px;background:rgba(0,0,0,.7);padding:2px 7px;border-radius:4px;font-size:11px}
-#rl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fe{position:absolute;bottom:8px;font-size:24px;animation:up 2s ease-out forwards}
-@keyframes up{to{transform:translateY(-160px);opacity:0}}
-.rk{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.rp{background:#262010;border:1px solid #5c4814;color:var(--g);padding:3px 9px;border-radius:12px;font-size:11px;white-space:nowrap}
-.cb{background:var(--c);border-radius:12px;height:140px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;border:1px solid #2a2a2a;font-size:13px}
-.cm.sp{padding:6px 8px;border-radius:6px;color:#000;font-weight:700}
-.cc{display:flex;gap:6px;margin-top:8px}.cc input{flex:1;background:var(--c2);color:#fff;padding:9px}
-.box{background:var(--c);border-radius:12px;padding:12px;margin-top:12px;border:1px solid #333}
-.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.br{background:var(--r);color:#fff;padding:10px}.bd{background:var(--c2);color:#fff;padding:10px}.bg{background:var(--g);color:#000;padding:10px}.bgr{background:var(--gr);color:#fff;padding:10px}
-.fr{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.fr label{font-size:11px;color:var(--s)}.fr input,.fr select,.fr textarea{background:var(--c2);color:#fff;padding:8px;border:1px solid #383838}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.stat-card{background:var(--c2);padding:10px;border-radius:10px;text-align:center}
-.mp{position:fixed;bottom:58px;left:0;right:0;height:56px;background:#1c1c1c;border-top:1px solid #333;display:none;align-items:center;padding:0 10px;gap:6px;z-index:150}.mp.active{display:flex}
-.md{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;padding:14px;overflow-y:auto}.md.active{display:flex}
-.mc{background:var(--c);border-radius:14px;padding:14px;margin:auto;width:100%;max-width:420px;border:1px solid #333}
-.sl{position:fixed;inset:0;background:#000;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#666}.sl.active{display:flex}
-nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border-top:1px solid #222;display:flex;z-index:200}
-.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--s);font-size:10px;gap:2px;background:none}.ni.active{color:#fff}
+  :root {
+    --bg: #0f0f0f; --surface: #1e1e1e; --surface2: #2a2a2a;
+    --text: #ffffff; --text-sub: #aaaaaa; --accent: #ff0033;
+    --accent-blue: #3ea6ff; --border: #333333;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    padding-top: calc(52px + var(--safe-top));
+    padding-bottom: calc(64px + var(--safe-bottom));
+    overflow-x: hidden; user-select: none;
+  }
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: calc(52px + var(--safe-top)); padding-top: var(--safe-top);
+    background: rgba(15,15,15,0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding-left: 14px; padding-right: 14px;
+  }
+  .logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 17px; }
+  .logo-badge { background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; font-size: 11px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf50; display: inline-block; margin-left: 4px; box-shadow: 0 0 6px #4caf50; }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .icon-btn { background: var(--surface); border: none; color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .avatar-mini { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+  .page { display: none; padding: 12px; }
+  .page.active { display: block; }
+  .search-bar { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 20px; font-size: 14px; margin-bottom: 10px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+  .chip { background: var(--surface); color: var(--text); border: none; padding: 6px 14px; border-radius: 16px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .chip.active { background: #fff; color: #000; font-weight: 700; }
+  .channel-card { background: var(--surface); border-radius: 12px; padding: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .channel-info { display: flex; align-items: center; gap: 10px; }
+  .channel-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #333; }
+  .sub-btn { background: #fff; color: #000; border: none; padding: 8px 14px; border-radius: 18px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .sub-btn.subscribed { background: var(--surface2); color: var(--text-sub); }
+  .media-grid { display: flex; flex-direction: column; gap: 14px; }
+  .media-card { background: var(--surface); border-radius: 12px; overflow: hidden; cursor: pointer; }
+  .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; display: flex; align-items: center; justify-content: center; }
+  .music-cover { width: 100%; height: 100%; background: linear-gradient(135deg, #1f1c2c, #928dab); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .type-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); padding: 3px 7px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+  .card-body { padding: 10px 12px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .card-meta { font-size: 12px; color: var(--text-sub); }
+  .live-stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  #liveVideo { width: 100%; height: 100%; object-fit: cover; }
+  .live-overlay { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+  .live-tag { background: var(--accent); padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; }
+  .viewer-tag { background: rgba(0,0,0,0.65); padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+  .live-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn { background: var(--surface2); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--accent); }
+  .btn-blue { background: var(--accent-blue); color: #000; }
+  .se-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .se-btn { background: #262629; border: 1px solid #444; color: #fff; padding: 8px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  .chat-box { background: var(--surface); border-radius: 12px; height: 230px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .superchat { padding: 8px 10px; border-radius: 8px; color: #000; font-weight: 700; }
+  .sc-blue { background: #00e5ff; }
+  .sc-yellow { background: #ffca28; }
+  .sc-red { background: #ff5252; color: #fff; }
+  .chat-input-row { display: flex; gap: 6px; padding: 8px; background: var(--surface2); }
+  .chat-input-row input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: #fff; padding: 8px 10px; border-radius: 18px; font-size: 13px; }
+  .post-composer, .post-card { background: var(--surface); padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+  .post-composer textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px; font-size: 14px; min-height: 75px; margin-bottom: 8px; }
+  .post-text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; margin: 8px 0; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; color: var(--text-sub); margin-bottom: 4px; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; background: var(--surface); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; }
+  .modal { display: none; position: fixed; inset: 0; z-index: 200; background: var(--bg); overflow-y: auto; padding: calc(14px + var(--safe-top)) 14px calc(30px + var(--safe-bottom)); }
+  .modal.active { display: block; }
+  .lyrics-box { background: var(--surface); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; border: 1px solid var(--border); }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; height: calc(58px + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: rgba(15,15,15,0.96); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); }
+  .nav-btn { background: none; border: none; color: var(--text-sub); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; cursor: pointer; }
+  .nav-btn.active { color: #fff; font-weight: 700; }
+  .nav-icon { font-size: 19px; }
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo"><img src="logo.png.JPG" style="width:28px;height:28px;border-radius:6px;object-fit:cover"><span id="h-name">yourmail Live</span></div>
-  <div style="display:flex;align-items:center;gap:5px">
-    <button class="bi" id="b-slp" onclick="openM('m-slp')">💤</button>
-    <button class="bi" id="b-mem" onclick="togMem()">👑 登録</button>
-    <button class="bi" onclick="openM('m-up')">＋ 投稿</button>
-    <img id="h-uav" src="logo.png.JPG" onclick="openAcc()" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #2979ff;cursor:pointer">
+  <div class="logo">
+    <span>▶ yourmail</span>
+    <span class="logo-badge">LIVE</span>
+    <span class="sync-dot"></span>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openAppIconModal()">📲</button>
+    <img id="headerAvatar" class="avatar-mini" src="" alt="">
   </div>
 </header>
-<main>
-  <section id="t-home" class="tab active">
-    <div style="display:flex;gap:6px;margin-bottom:8px">
-      <input id="q" placeholder="🔍 検索..." oninput="rnd()" style="flex:1;background:var(--c2);color:#fff;padding:8px 10px">
-      <select id="srt" onchange="rnd()" style="background:var(--c2);color:#fff;padding:0 8px;font-size:12px">
-        <option value="new">新着順</option>
-        <option value="view">再生数順</option>
-        <option value="like">高評価順</option>
+
+<div id="page-home" class="page active">
+  <div class="channel-card">
+    <div class="channel-info">
+      <img id="chAvatar" class="channel-avatar" src="" alt="">
+      <div>
+        <div id="chName" style="font-weight:800; font-size:15px;">yourmail Official</div>
+        <div id="chSubs" style="font-size:12px; color:var(--text-sub);">登録者 1,280人</div>
+      </div>
+    </div>
+    <button id="subBtn" class="sub-btn" onclick="toggleSubscribe()">チャンネル登録</button>
+  </div>
+
+  <input type="text" id="searchInput" class="search-bar" placeholder="🔍 動画・音楽・歌詞を検索..." oninput="renderMedia()">
+
+  <div class="chips">
+    <button class="chip active" onclick="setFilter('all', this)">すべて</button>
+    <button class="chip" onclick="setFilter('music', this)">🎵 音楽</button>
+    <button class="chip" onclick="setFilter('video', this)">🎬 動画</button>
+  </div>
+
+  <div id="mediaGrid" class="media-grid"></div>
+</div>
+
+<div id="page-live" class="page">
+  <div class="live-stage">
+    <video id="liveVideo" autoplay playsinline muted></video>
+    <div class="live-overlay">
+      <span id="liveStatusBadge" class="live-tag" style="background:#555;">● 待機中</span>
+      <span class="viewer-tag">👁 <span id="viewerCount">1</span>人視聴中（同期）</span>
+    </div>
+  </div>
+
+  <div class="live-controls">
+    <button id="startLiveBtn" class="btn btn-primary" onclick="toggleLiveStream()">📡 配信開始</button>
+    <button class="btn" onclick="switchCamera()">🔄 カメラ切替</button>
+    <button class="btn" onclick="toggleMic()">🎤 マイク切替</button>
+  </div>
+
+  <div style="font-size:11px; color:var(--text-sub); margin-bottom:4px;">🎛 DJ・効果音サンプラー</div>
+  <div class="se-pad">
+    <button class="se-btn" onclick="playSE('applause')">👏 拍手</button>
+    <button class="se-btn" onclick="playSE('drum')">🥁 ドラム</button>
+    <button class="se-btn" onclick="playSE('fanfare')">🎉 ファンファーレ</button>
+    <button class="se-btn" onclick="playSE('siren')">🚨 サイレン</button>
+  </div>
+
+  <div class="chat-box">
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatName" placeholder="名前" style="max-width:75px;">
+      <input type="text" id="chatInput" placeholder="チャットを送信..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn" style="background:#ffca28; color:#000;" onclick="openSuperChat()">¥</button>
+      <button class="btn btn-blue" onclick="sendChat()">送信</button>
+    </div>
+  </div>
+</div>
+
+<div id="page-community" class="page">
+  <div class="post-composer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:12px; font-weight:700;">📢 全デバイス共有コミュニティ</span>
+      <button class="btn" style="font-size:11px; padding:4px 8px;" onclick="insertSetlistTemplate()">🎵 セットリスト枠</button>
+    </div>
+    <textarea id="postInput" placeholder="最新情報やセットリストを投稿しよう！"></textarea>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <input type="text" id="postAuthor" placeholder="投稿者名" style="background:var(--bg); border:1px solid var(--border); color:#fff; padding:6px 10px; border-radius:8px; font-size:12px; width:130px;">
+      <button class="btn btn-primary" onclick="publishPost()">投稿する</button>
+    </div>
+  </div>
+  <div id="communityList"></div>
+</div>
+<div id="page-studio" class="page">
+  <div id="studioLockBox" style="background:var(--surface); padding:20px; border-radius:12px; text-align:center;">
+    <div style="font-size:28px; margin-bottom:8px;">🔒</div>
+    <div style="font-weight:700; margin-bottom:4px;">クリエイタースタジオ</div>
+    <div style="font-size:12px; color:var(--text-sub); margin-bottom:12px;">初期パスコード: 000-000-00</div>
+    <input type="password" id="passcodeInput" placeholder="パスコードを入力" style="width:100%; background:var(--bg); border:1px solid var(--border); color:#fff; padding:10px; border-radius:8px; text-align:center; font-size:16px; margin-bottom:10px;">
+    <button class="btn btn-primary" style="width:100%; padding:10px;" onclick="unlockStudio()">ロック解除</button>
+  </div>
+
+  <div id="studioContent" style="display:none;">
+    <h3 style="margin-bottom:10px; font-size:16px;">📤 動画・音楽を追加（永久保存）</h3>
+    <div style="background:var(--surface); padding:12px; border-radius:12px; margin-bottom:16px;">
+      <div class="form-group"><label>タイトル</label><input type="text" id="upTitle" placeholder="曲名や動画タイトル"></div>
+      <div class="form-group"><label>種類</label><select id="upType"><option value="music">🎵 音楽</option><option value="video">🎬 動画</option></select></div>
+      <div class="form-group"><label>ファイル選択</label><input type="file" id="upFile" accept="audio/*,video/*"></div>
+      <div class="form-group"><label>歌詞・ライナーノーツ（任意）</label><textarea id="upLyrics" rows="3" placeholder="歌詞やメモを入力できます"></textarea></div>
+      <button class="btn btn-primary" style="width:100%; padding:10px;" onclick="uploadMedia()">追加する</button>
+    </div>
+
+    <h3 style="margin-bottom:10px; font-size:16px;">⚙️ チャンネル設定（全スマホ同期）</h3>
+    <div style="background:var(--surface); padding:12px; border-radius:12px; margin-bottom:16px;">
+      <div class="form-group"><label>チャンネル名</label><input type="text" id="setChName"></div>
+      <div class="form-group"><label>登録者数</label><input type="number" id="setChSubs"></div>
+      <div class="form-group"><label>アイコン画像</label><input type="file" id="setChAvatarFile" accept="image/*"></div>
+      <button class="btn btn-blue" style="width:100%; padding:10px;" onclick="saveChannelSettings()">保存して同期</button>
+    </div>
+
+    <h3 style="margin-bottom:10px; font-size:16px;">🔑 パスコード変更</h3>
+    <div style="background:var(--surface); padding:12px; border-radius:12px; margin-bottom:16px;">
+      <div class="form-group"><input type="text" id="newPasscode" placeholder="新しいパスコード"></div>
+      <button class="btn" style="width:100%;" onclick="changePasscode()">変更する</button>
+    </div>
+
+    <h3 style="margin-bottom:10px; font-size:16px;">🗂 保存済みメディア</h3>
+    <div id="studioMediaList"></div>
+  </div>
+</div>
+
+<div id="playerModal" class="modal">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <button class="btn" onclick="closePlayer()">← 閉じる</button>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <span style="font-size:11px; color:var(--text-sub);">💤 タイマー:</span>
+      <select id="sleepSelect" onchange="setSleepTimer(this.value)" style="background:var(--surface); color:#fff; border:1px solid var(--border); border-radius:6px; padding:4px; font-size:11px;">
+        <option value="0">オフ</option><option value="15">15分</option><option value="30">30分</option><option value="60">60分</option>
       </select>
     </div>
-    <div style="display:flex;gap:5px;margin-bottom:10px;overflow-x:auto">
-      <button class="bi" onclick="flt='all';rnd()">すべて</button>
-      <button class="bi" onclick="flt='video';rnd()">🎬 動画</button>
-      <button class="bi" onclick="flt='music';rnd()">🎵 音楽</button>
-      <button class="bi" onclick="flt='fav';rnd()">⭐ プレイリスト</button>
-      <button class="bi" onclick="flt='member';rnd()">👑 限定</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <button class="bgr" style="flex:1;padding:8px;font-size:12px" onclick="playAll(0)">▶ 連続再生</button>
-      <button class="bd" style="flex:1;padding:8px;font-size:12px" onclick="playAll(1)">🔀 シャッフル</button>
-    </div>
-    <div class="grid" id="list"></div>
-  </section>
-  <section id="t-short" class="tab"><div class="s-feed" id="s-feed"></div></section>
-  <section id="t-live" class="tab">
-    <div class="stage">
-      <video id="lv" autoplay playsinline muted></video>
-      <div class="ro" id="ro"><div style="font-size:38px">📻</div><b id="r-name">ラジオ配信中</b></div>
-      <div class="lb" id="lb">OFFLINE</div>
-      <div class="vc" id="vc">👁 0</div>
-      <div id="rl"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <b style="font-size:14px" id="l-tit">雑談＆音楽ライブ！</b>
-      <div style="display:flex;gap:4px">
-        <button class="bi" onclick="rx('❤️')">❤️</button>
-        <button class="bi" onclick="rx('🔥')">🔥</button>
-        <button class="bi" onclick="rx('👏')">👏</button>
-      </div>
-    </div>
-    <div class="rk" id="rk"><div class="rp">🏆 スパチャ待機中</div></div>
-    <div class="cb" id="cb"></div>
-    <div class="cc">
-      <input id="ci" placeholder="チャットを送信...">
-      <button class="bg" onclick="openM('m-sc')">¥</button>
-      <button class="br" onclick="sChat()">送信</button>
-    </div>
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b>🎛 配信スタジオ</b>
-        <button class="bi" id="b-lock" onclick="togAuth()">🔒 ロック解除</button>
-      </div>
-      <div id="sc-box" style="display:none;margin-top:8px">
-        <div class="fr"><input id="i-tit" value="雑談＆音楽ライブ！" oninput="document.getElementById('l-tit').textContent=this.value"></div>
-        <div class="sg">
-          <button class="br" onclick="stLive('cam')">📹 カメラ配信</button>
-          <button class="bd" onclick="stLive('rad')">📻 ラジオ配信</button>
-          <button class="bd" onclick="swCam()">🔄 カメラ切替</button>
-          <button class="bd" onclick="spLive()">⏹ 終了＆録画保存</button>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section id="t-comm" class="tab">
-    <div class="box" style="margin-top:0">
-      <b style="display:block;margin-bottom:8px">📝 コミュニティ投稿を作成</b>
-      <div class="fr"><textarea id="cm-txt" rows="2" placeholder="近況報告やアンケートを書こう..."></textarea></div>
-      <div class="fr"><input type="file" id="cm-img" accept="image/*"></div>
-      <button class="br" style="width:100%" onclick="addPost()">投稿する</button>
-    </div>
-    <div id="cm-list" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
-  </section>
-  <section id="t-ch" class="tab">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-      <img id="c-av" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--r)" src="">
-      <div><b style="font-size:17px" id="c-name">yourmail Live</b><div style="font-size:12px;color:var(--s)" id="c-sub">登録者 1,240人</div></div>
-    </div>
-    <div class="box"><b>📊 チャンネル分析ダッシュボード</b><div class="stat-grid" id="stats"></div></div>
-    <div class="box">
-      <b style="display:block;margin-bottom:8px">🎨 テーマカラー＆チャンネル設定</b>
-      <div style="display:flex;gap:8px;margin-bottom:10px">
-        <button style="flex:1;height:28px;background:#ff0033" onclick="setCol('#ff0033')"></button>
-        <button style="flex:1;height:28px;background:#2979ff" onclick="setCol('#2979ff')"></button>
-        <button style="flex:1;height:28px;background:#9c27b0" onclick="setCol('#9c27b0')"></button>
-        <button style="flex:1;height:28px;background:#00bfa5" onclick="setCol('#00bfa5')"></button>
-        <button style="flex:1;height:28px;background:#ff9100" onclick="setCol('#ff9100')"></button>
-      </div>
-      <div class="fr"><label>チャンネル名</label><input id="s-name"></div>
-      <div class="fr"><label>登録者数</label><input id="s-sub"></div>
-      <div class="fr"><label>アイコン画像</label><input type="file" id="s-av" accept="image/*"></div>
-      <div class="fr"><label>暗証番号</label><input id="s-pw"></div>
-      <button class="br" style="width:100%" onclick="saveSet()">設定を保存</button>
-    </div>
-    <div class="box"><b style="display:block;margin-bottom:8px">📂 アーカイブ管理</b><div id="m-list" style="display:flex;flex-direction:column;gap:6px"></div></div>
-  </section>
-</main>
-<div class="mp" id="mp">
-  <img id="mp-t" style="width:38px;height:38px;border-radius:6px;object-fit:cover">
-  <div style="flex:1;overflow:hidden" onclick="openM('m-pl')"><b id="mp-n" style="font-size:12px;white-space:nowrap"></b></div>
-  <button class="bi" id="mp-b" onclick="togPl()">⏸</button>
-  <button class="bi" onclick="nxtPl()">⏭</button>
-  <button class="bi" onclick="document.getElementById('sl').classList.add('active')">🔒</button>
-  <button class="bi" onclick="clMp()">✕</button>
+  </div>
+  <div id="playerContainer" style="width:100%; background:#000; border-radius:12px; overflow:hidden; margin-bottom:10px;"></div>
+  <h2 id="playerTitle" style="font-size:18px; margin-bottom:4px;"></h2>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <span id="playerMeta" style="font-size:12px; color:var(--text-sub);"></span>
+    <button class="btn" onclick="likeCurrentMedia()">👍 <span id="playerLikes">0</span></button>
+  </div>
+  <div id="playerLyricsWrap" style="display:none; margin-bottom:14px;">
+    <div style="font-size:12px; font-weight:700; color:var(--accent-blue);">📝 歌詞・ライナーノーツ</div>
+    <div id="playerLyrics" class="lyrics-box"></div>
+  </div>
+  <div style="font-size:13px; font-weight:700; margin-bottom:6px;">💬 コメント（全スマホ同期）</div>
+  <div style="display:flex; gap:6px; margin-bottom:10px;">
+    <input type="text" id="mediaCommentInput" placeholder="コメントを追加..." style="flex:1; background:var(--surface); border:1px solid var(--border); color:#fff; padding:8px 12px; border-radius:18px; font-size:13px;">
+    <button class="btn btn-blue" onclick="postMediaComment()">送信</button>
+  </div>
+  <div id="mediaCommentsList" style="display:flex; flex-direction:column; gap:8px;"></div>
 </div>
-<div class="md" id="m-pl"><div class="mc">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b id="p-tit"></b><button class="bi" onclick="closeM('m-pl')">✕</button></div>
-  <video id="pl" controls playsinline style="width:100%;border-radius:8px;background:#000;max-height:220px" onended="nxtPl()"></video>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px">
-    <button class="bi" onclick="pl.currentTime-=10">⏪10s</button>
-    <button class="bi" onclick="pl.currentTime+=10">10s⏩</button>
-    <button class="bi" id="b-spd" onclick="chgSpd()">1.0x</button>
-    <button class="bi" id="b-fav" onclick="togFav()">☆ 登録</button>
-  </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-    <span style="font-size:12px;color:var(--s)" id="p-mt"></span>
-    <div style="display:flex;gap:6px">
-      <button class="bi" onclick="lk()">👍 <span id="p-lk">0</span></button>
-      <button class="bi" onclick="pl.loop=!pl.loop;this.textContent=pl.loop?'🔁 ON':'🔁 OFF'">🔁 OFF</button>
+
+<div id="scModal" class="modal" style="background:rgba(0,0,0,0.85);">
+  <div style="background:var(--surface); padding:16px; border-radius:14px; max-width:360px; margin:60px auto;">
+    <h3 style="margin-bottom:10px;">💸 スーパーチャットを送る</h3>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
+      <button class="btn sc-blue" onclick="selectScTier(200, 'sc-blue')">¥200</button>
+      <button class="btn sc-yellow" onclick="selectScTier(1000, 'sc-yellow')">¥1,000</button>
+      <button class="btn sc-red" onclick="selectScTier(5000, 'sc-red')">¥5,000</button>
+    </div>
+    <input type="text" id="scText" placeholder="応援メッセージ" style="width:100%; background:var(--bg); border:1px solid var(--border); color:#fff; padding:8px; border-radius:8px; margin-bottom:10px;">
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" onclick="document.getElementById('scModal').classList.remove('active')">閉じる</button>
+      <button class="btn btn-primary" onclick="sendSuperChat()">送信する</button>
     </div>
   </div>
-  <div id="v-cm" style="max-height:100px;overflow-y:auto;background:#141414;border-radius:8px;padding:6px;margin-top:8px"></div>
-  <div class="cc"><input id="v-ci" placeholder="コメント..."><button class="br" onclick="addCm()">投稿</button></div>
-</div></div>
-<div class="md" id="m-up"><div class="mc">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>📤 作品をアップロード</b><button class="bi" onclick="closeM('m-up')">✕</button></div>
-  <div class="fr"><label>タイトル</label><input id="u-t" placeholder="タイトル"></div>
-  <div class="fr"><label>投稿タイプ</label><select id="u-k"><option value="normal">🎬 通常動画 / 🎵 音楽</option><option value="short">⚡ ショート動画（縦スワイプ用）</option></select></div>
-  <div class="fr"><label>動画/音声ファイル</label><input type="file" id="u-f" accept="video/*,audio/*"></div>
-  <div class="fr"><label>サムネイル（任意）</label><input type="file" id="u-i" accept="image/*"></div>
-  <div class="fr"><label>公開範囲</label><select id="u-a"><option value="public">🌐 全体公開</option><option value="member">👑 メンバー限定</option></select></div>
-  <button class="br" style="width:100%" onclick="up()">保存して公開</button>
-</div></div>
-<div class="md" id="m-slp"><div class="mc">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>💤 スリープタイマー</b><button class="bi" onclick="closeM('m-slp')">✕</button></div>
-  <div class="sg">
-    <button class="bd" onclick="setSlp(15)">15分後</button>
-    <button class="bd" onclick="setSlp(30)">30分後</button>
-    <button class="bd" onclick="setSlp(60)">60分後</button>
-    <button class="br" onclick="setSlp(0)">解除</button>
+</div>
+
+<div id="iconModal" class="modal" style="background:rgba(0,0,0,0.85);">
+  <div style="background:var(--surface); padding:18px; border-radius:14px; max-width:360px; margin:50px auto; text-align:center;">
+    <h3 style="margin-bottom:8px;">📲 ホーム画面に追加</h3>
+    <canvas id="iconPreview" width="120" height="120" style="border-radius:24px; margin:10px auto; display:block;"></canvas>
+    <p style="font-size:12px; color:var(--text-sub); margin-bottom:14px;">Safari下の共有ボタン（⍐）→「ホーム画面に追加」でアプリになります！</p>
+    <button class="btn btn-primary" style="width:100%;" onclick="document.getElementById('iconModal').classList.remove('active')">閉じる</button>
   </div>
-</div></div>
-<div class="md" id="m-sc"><div class="mc">
-  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>💸 スパチャ送信</b><button class="bi" onclick="closeM('m-sc')">✕</button></div>
-  <div class="fr"><label>金額</label><select id="sc-t"><option value="200|#4fc3f7">¥200</option><option value="1000|#ffd54f">¥1,000</option><option value="5000|#ff8a65">¥5,000</option><option value="10000|#e57373">¥10,000</option></select></div>
-  <div class="fr"><label>メッセージ</label><input id="sc-m" placeholder="応援メッセージ"></div>
-  <button class="bg" style="width:100%" onclick="sSc()">送信</button>
-</div></div>
-<div class="md" id="m-au"><div class="mc">
-  <b style="display:block;margin-bottom:8px">🔐 暗証番号を入力</b>
-  <div class="fr"><input type="password" id="au-i" placeholder="000-000-00"></div>
-  <div style="display:flex;gap:8px"><button class="bd" style="flex:1" onclick="closeM('m-au')">戻る</button><button class="br" style="flex:1" onclick="chkAu()">解除</button></div>
-</div></div>
-<div class="md" id="m-acc"><div class="mc">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>🔵 Your アカウント</b><button class="bi" onclick="closeM('m-acc')">✕</button></div>
-  <div id="acc-cur" style="text-align:center;background:var(--c2);padding:12px;border-radius:12px;margin-bottom:10px"></div>
-  <div style="font-size:12px;color:var(--s);margin-bottom:6px">アカウント切り替え・ログイン</div>
-  <div id="acc-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-  <div style="border-top:1px solid #333;padding-top:10px">
-    <b style="font-size:13px;display:block;margin-bottom:6px">＋ 新規 Your アカウント作成</b>
-    <div class="fr"><input id="na-n" placeholder="ニックネーム（例：たろう）"></div>
-    <div class="fr"><input id="na-id" placeholder="希望のID（例：taro → taro@your.jp）"></div>
-    <div class="fr"><input type="password" id="na-pw" placeholder="パスワード（PIN）"></div>
-    <div class="fr"><label>アイコン画像（任意）</label><input type="file" id="na-av" accept="image/*"></div>
-    <button style="background:#2979ff;color:#fff;padding:10px;width:100%" onclick="addAcc()">アカウントを作成してログイン</button>
-  </div>
-</div></div>
-<div class="sl" id="sl" onclick="this.classList.remove('active')"><div style="font-size:36px">🔒</div><div>画面ロック中（タップで解除）</div></div>
+</div>
+
 <nav>
-  <button class="ni active" onclick="swTab('home',this)"><span>🏠</span>ホーム</button>
-  <button class="ni" onclick="swTab('short',this)"><span>⚡</span>ショート</button>
-  <button class="ni" onclick="swTab('live',this)"><span>📡</span>ライブ</button>
-  <button class="ni" onclick="swTab('comm',this)"><span>📝</span>投稿</button>
-  <button class="ni" onclick="swTab('ch',this)"><span>👤</span>チャンネル</button>
+  <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>ホーム</button>
+  <button class="nav-btn" onclick="switchTab('live', this)"><span class="nav-icon">📡</span>ライブ</button>
+  <button class="nav-btn" onclick="switchTab('community', this)"><span class="nav-icon">📝</span>投稿</button>
+  <button class="nav-btn" onclick="switchTab('studio', this)"><span class="nav-icon">🎬</span>スタジオ</button>
 </nav>
 <script>
-let db,ml=[],flt='all',cur=null,mem=0,unl=0,stm=null,rec=null,chunks=[],fac='user',lmd='cam',liv=0,tm1,tm2,slpTm=null,scs={},que=[],spd=1;
-let accs=JSON.parse(localStorage.getItem('y_accs')||'[{"name":"ゲスト","id":"guest@your.jp","pw":"0000","av":"logo.png.JPG","log":"初回起動"}]'),curAcc=Number(localStorage.getItem('y_cacc')||0);
-const dTh="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23222'/><text x='80' y='52' font-size='24' fill='%23ff0033' text-anchor='middle'>▶</text></svg>";
-const dAv="logo.png.JPG";
-const pl=document.getElementById('pl');
-function curUser(){return accs[curAcc]||accs[0]}
-function init(){ldSet();updAccUI();const r=indexedDB.open('yl_db',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('m',{keyPath:'id'});r.onsuccess=e=>{db=e.target.result;ldDb()};rndComm()}
-function setCol(c){localStorage.setItem('yc',c);document.documentElement.style.setProperty('--r',c)}
-function ldSet(){
-  const c0=localStorage.getItem('yc')||'#ff0033';document.documentElement.style.setProperty('--r',c0);
-  const n=localStorage.getItem('yn')||'yourmail Live',s=localStorage.getItem('ys')||'1,240',a=localStorage.getItem('ya')||dAv,p=localStorage.getItem('yp')||'000-000-00';
-  document.getElementById('h-name').textContent=n;document.getElementById('c-name').textContent=n;
-  document.getElementById('r-name').textContent=n+' ラジオ中';document.getElementById('c-sub').textContent='登録者 '+s+'人';
-  document.getElementById('s-name').value=n;document.getElementById('s-sub').value=s;document.getElementById('s-pw').value=p;document.getElementById('c-av').src=a;
-}
-function saveSet(){
-  localStorage.setItem('yn',document.getElementById('s-name').value||'yourmail Live');
-  localStorage.setItem('ys',document.getElementById('s-sub').value||'0');
-  localStorage.setItem('yp',document.getElementById('s-pw').value||'000-000-00');
-  const f=document.getElementById('s-av').files[0];
-  if(f){const r=new FileReader();r.onload=e=>{localStorage.setItem('ya',e.target.result);ldSet();alert('保存しました')};r.readAsDataURL(f)}else{ldSet();alert('保存しました')}
-}
-function updAccUI(){
-  const u=curUser();document.getElementById('h-uav').src=u.av||dAv;
-  document.getElementById('acc-cur').innerHTML=`<img src="${u.av||dAv}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #2979ff"><div style="font-weight:700;margin-top:4px">${u.name}</div><div style="font-size:12px;color:#60a5fa">${u.id}</div><div style="font-size:10px;color:var(--s);margin-top:4px">最終ログイン: ${u.log}</div>`;
-  document.getElementById('acc-list').innerHTML=accs.map((a,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#141414;padding:8px;border-radius:8px"><div><b style="font-size:13px">${a.name}</b><div style="font-size:11px;color:var(--s)">${a.id}</div></div>${i===curAcc?'<span style="font-size:11px;color:#60a5fa">ログイン中</span>':`<button class="bi" onclick="swAcc(${i})">切替</button>`}</div>`).join('');
-}
-function openAcc(){updAccUI();openM('m-acc')}
-function swAcc(i){
-  const p=prompt(accs[i].name+' のパスワードを入力:');
-  if(p===accs[i].pw){curAcc=i;accs[i].log=new Date().toLocaleString();localStorage.setItem('y_cacc',i);localStorage.setItem('y_accs',JSON.stringify(accs));updAccUI();alert('切り替えました')}else if(p!==null)alert('パスワードが違います');
-}
-function addAcc(){
-  const name=document.getElementById('na-n').value.trim(),rawId=document.getElementById('na-id').value.trim(),pw=document.getElementById('na-pw').value||'0000',f=document.getElementById('na-av').files[0];
-  if(!name||!rawId)return alert('名前とIDを入力してください');
-  const id=rawId.includes('@')?rawId:rawId+'@your.jp';
-  const finish=(av)=>{
-    accs.push({name,id,pw,av:av||dAv,log:new Date().toLocaleString()});
-    curAcc=accs.length-1;localStorage.setItem('y_accs',JSON.stringify(accs));localStorage.setItem('y_cacc',curAcc);
-    document.getElementById('na-n').value='';document.getElementById('na-id').value='';document.getElementById('na-pw').value='';
-    updAccUI();alert(id+' を作成しました！');
-  };
-  if(f){const r=new FileReader();r.onload=e=>finish(e.target.result);r.readAsDataURL(f)}else finish(null);
-}
-function swTab(t,el){
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
-  document.getElementById('t-'+t).classList.add('active');el.classList.add('active');
-  if(t==='short')rndShort();if(t==='ch')rndStats();
-}
-function openM(id){document.getElementById(id).classList.add('active')}
-function closeM(id){document.getElementById(id).classList.remove('active')}
-function togMem(){mem=!mem;const b=document.getElementById('b-mem');b.textContent=mem?'👑 済':'👑 登録';b.style.background=mem?'var(--gr)':'var(--c2)';rnd()}
-function up(){
-  const t=document.getElementById('u-t').value||'無題',k=document.getElementById('u-k').value,f=document.getElementById('u-f').files[0],im=document.getElementById('u-i').files[0],ac=document.getElementById('u-a').value;
-  if(!f)return alert('ファイルを選択してください');
-  const go=th=>{
-    const tx=db.transaction('m','readwrite');
-    tx.objectStore('m').put({id:Date.now(),t,kd:k,tp:f.type.startsWith('audio')?'music':'video',ac,b:f,th:th||dTh,v:0,l:0,c:[],fav:0});
-    tx.oncomplete=()=>{closeM('m-up');document.getElementById('u-t').value='';document.getElementById('u-f').value='';ldDb()};
-  };
-  if(im){const r=new FileReader();r.onload=e=>go(e.target.result);r.readAsDataURL(im)}else go(null);
-}
-function ldDb(){db.transaction('m').objectStore('m').getAll().onsuccess=e=>{ml=e.target.result.reverse();rnd();rndStats()}}
-function del(id){if(confirm('削除しますか？')){const tx=db.transaction('m','readwrite');tx.objectStore('m').delete(id);tx.oncomplete=ldDb}}
-function getFiltered(){
-  const q=document.getElementById('q').value.toLowerCase(),s=document.getElementById('srt').value;
-  let f=ml.filter(x=>x.kd!=='short'&&(flt==='all'||x.tp===flt||(flt==='member'&&x.ac==='member')||(flt==='fav'&&x.fav))&&x.t.toLowerCase().includes(q));
-  if(s==='view')f.sort((a,b)=>b.v-a.v);if(s==='like')f.sort((a,b)=>b.l-a.l);return f;
-}
-function rnd(){
-  const L=document.getElementById('list'),M=document.getElementById('m-list');L.innerHTML='';M.innerHTML='';
-  const f=getFiltered();
-  if(!f.length)L.innerHTML='<div style="color:var(--s);text-align:center;padding:30px">該当するコンテンツがありません</div>';
-  f.forEach(x=>{
-    const d=document.createElement('div');d.className='card';d.onclick=()=>{que=f.map(i=>i.id);play(x.id)};
-    d.innerHTML=`<div class="tw"><img src="${x.th}"><span class="tag">${x.fav?'⭐ ':''}${x.ac==='member'?'👑限定 ':''}${x.tp==='music'?'🎵':'🎬'}</span></div><div style="padding:10px"><b>${x.t}</b><div style="font-size:12px;color:var(--s);margin-top:4px">${x.v}回再生 • 👍${x.l}</div></div>`;
-    L.appendChild(d);
-  });
-  ml.forEach(x=>{
-    const r=document.createElement('div');r.style.cssText='display:flex;justify-content:space-between;align-items:center;background:var(--c2);padding:8px;border-radius:8px';
-    r.innerHTML=`<span style="font-size:13px">${x.kd==='short'?'⚡ ':''}${x.t}</span><button class="br" style="padding:4px 8px;font-size:11px" onclick="del(${x.id})">削除</button>`;
-    M.appendChild(r);
+const FIREBASE_DB_URL = "https://firebaseio.com";
+let db = null, roomRef = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.appendChild(s);
   });
 }
-function rndShort(){
-  const F=document.getElementById('s-feed');F.innerHTML='';
-  const sList=ml.filter(x=>x.kd==='short');
-  if(!sList.length){F.innerHTML='<div style="color:var(--s);text-align:center;padding:40px">右上の「＋ 投稿」から「⚡ ショート動画」を選んで投稿できます</div>';return}
-  sList.forEach(x=>{
-    const item=document.createElement('div');item.className='s-item';
-    const v=document.createElement('video');v.src=URL.createObjectURL(x.b);v.loop=true;v.playsInline=true;v.onclick=()=>v.paused?v.play():v.pause();
-    item.appendChild(v);
-    item.insertAdjacentHTML('beforeend',`<div class="s-ov"><b>⚡ ${x.t}</b><span style="font-size:12px;color:#ccc">タップで再生/停止・上下スワイプで次へ</span></div><div class="s-act"><button class="s-btn" onclick="xLk(${x.id},this)">👍<span style="font-size:10px">${x.l}</span></button></div>`);
-    F.appendChild(item);
-  });
+
+async function initFirebase() {
+  try {
+    const base = "https://gstatic.com";
+    await loadScript(base + "firebase-app-compat.js");
+    await loadScript(base + "firebase-database-compat.js");
+    if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+    db = firebase.database();
+    roomRef = db.ref("yourlive");
+    startRealtimeSync();
+  } catch (e) { console.warn("Offline:", e); }
 }
-function xLk(id,btn){const x=ml.find(i=>i.id===id);if(!x)return;x.l++;btn.innerHTML=`👍<span style="font-size:10px">${x.l}</span>`;db.transaction('m','readwrite').objectStore('m').put(x);rndStats()}
-function addPost(){
-  const txt=document.getElementById('cm-txt').value.trim(),f=document.getElementById('cm-img').files[0];if(!txt&&!f)return;
-  const saveP=(img)=>{const ps=JSON.parse(localStorage.getItem('y_posts')||'[]');ps.unshift({id:Date.now(),txt,img,lk:0,dt:new Date().toLocaleDateString()});localStorage.setItem('y_posts',JSON.stringify(ps));document.getElementById('cm-txt').value='';document.getElementById('cm-img').value='';rndComm()};
-  if(f){const r=new FileReader();r.onload=e=>saveP(e.target.result);r.readAsDataURL(f)}else saveP(null);
+
+function generateAppIcon() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, '#ff0033'); grad.addColorStop(1, '#7900ff');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath();
+  ctx.moveTo(190, 145); ctx.lineTo(190, 367); ctx.lineTo(375, 256);
+  ctx.closePath(); ctx.fill();
+  ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('LIVE', 256, 445);
+  const url = c.toDataURL('image/png');
+  document.getElementById('apple-touch-icon').href = url;
+  document.getElementById('favicon').href = url;
+  const p = document.getElementById('iconPreview');
+  if (p) p.getContext('2d').drawImage(c, 0, 0, 120, 120);
+  return url;
 }
-function rndComm(){
-  const ps=JSON.parse(localStorage.getItem('y_posts')||'[]');
-  document.getElementById('cm-list').innerHTML=ps.map((p,i)=>`<div class="box" style="margin:0"><div style="font-size:11px;color:var(--s)">${p.dt}</div><div style="margin:6px 0;white-space:pre-wrap">${p.txt}</div>${p.img?`<img src="${p.img}" style="width:100%;border-radius:8px;margin-bottom:6px">`:''}<button class="bi" onclick="lkPost(${i})">👍 ${p.lk}</button></div>`).join('')||'<div style="color:var(--s);text-align:center;padding:20px">まだ投稿がありません</div>';
+
+function openAppIconModal() {
+  generateAppIcon();
+  document.getElementById('iconModal').classList.add('active');
 }
-function lkPost(i){const ps=JSON.parse(localStorage.getItem('y_posts')||'[]');ps[i].lk++;localStorage.setItem('y_posts',JSON.stringify(ps));rndComm()}
-function rndStats(){
-  const tv=ml.reduce((a,b)=>a+b.v,0),tl=ml.reduce((a,b)=>a+b.l,0),ts=Object.values(scs).reduce((a,b)=>a+b,0);
-  document.getElementById('stats').innerHTML=`<div class="stat-card"><div style="font-size:11px;color:var(--s)">総再生回数</div><b style="font-size:18px">${tv}回</b></div><div class="stat-card"><div style="font-size:11px;color:var(--s)">総高評価</div><b style="font-size:18px">👍 ${tl}</b></div><div class="stat-card"><div style="font-size:11px;color:var(--s)">作品数</div><b style="font-size:18px">${ml.length}本</b></div><div class="stat-card"><div style="font-size:11px;color:var(--s)">スパチャ累計</div><b style="font-size:18px;color:var(--g)">¥${ts.toLocaleString()}</b></div>`;
+
+let channelData = JSON.parse(localStorage.getItem('yl_channel') || 'null') || { name: 'yourmail Official', subs: 1280, avatar: '' };
+let isSubscribed = localStorage.getItem('yl_sub') === 'true';
+let studioPasscode = localStorage.getItem('yl_passcode') || '000-000-00';
+let currentFilter = 'all', mediaStats = {}, communityPosts = {}, activeMediaId = null, sleepTimerId = null;
+
+function applyChannelUI() {
+  const defAvatar = channelData.avatar || generateAppIcon();
+  document.getElementById('chName').textContent = channelData.name;
+  document.getElementById('chSubs').textContent = '登録者 ' + Number(channelData.subs).toLocaleString() + '人';
+  document.getElementById('chAvatar').src = defAvatar;
+  document.getElementById('headerAvatar').src = defAvatar;
+  document.getElementById('setChName').value = channelData.name;
+  document.getElementById('setChSubs').value = channelData.subs;
+  const subBtn = document.getElementById('subBtn');
+  subBtn.textContent = isSubscribed ? '登録済み ✓' : 'チャンネル登録';
+  subBtn.classList.toggle('subscribed', isSubscribed);
 }
-function playAll(shf){let f=getFiltered().filter(x=>x.ac!=='member'||mem);if(!f.length)return alert('再生できる作品がありません');if(shf)f.sort(()=>Math.random()-.5);que=f.map(x=>x.id);play(que[0])}
-function nxtPl(){if(!cur||!que.length)return;const idx=que.indexOf(cur.id);if(idx>=0&&idx<que.length-1)play(que[idx+1])}
-function play(id){
-  const x=ml.find(i=>i.id===id);if(!x)return;if(x.ac==='member'&&!mem)return alert('メンバー限定です');
-  cur=x;x.v++;db.transaction('m','readwrite').objectStore('m').put(x);
-  pl.src=URL.createObjectURL(x.b);pl.playbackRate=spd;pl.play();
-  document.getElementById('p-tit').textContent=x.t;document.getElementById('p-mt').textContent=x.v+'回再生';document.getElementById('p-lk').textContent=x.l;
-  document.getElementById('b-fav').textContent=x.fav?'⭐ 済':'☆ 登録';rCm();openM('m-pl');
-  document.getElementById('mp-t').src=x.th;document.getElementById('mp-n').textContent=x.t;document.getElementById('mp-b').textContent='⏸';
-  document.getElementById('mp').classList.add('active');rnd();rndStats();
+
+function toggleSubscribe() {
+  isSubscribed = !isSubscribed;
+  localStorage.setItem('yl_sub', isSubscribed);
+  channelData.subs = Number(channelData.subs) + (isSubscribed ? 1 : -1);
+  saveChannelToCloud(); applyChannelUI();
 }
-function chgSpd(){spd=spd===1?1.25:spd===1.25?1.5:spd===1.5?2:1;pl.playbackRate=spd;document.getElementById('b-spd').textContent=spd+'x'}
-function togFav(){if(!cur)return;cur.fav=cur.fav?0:1;document.getElementById('b-fav').textContent=cur.fav?'⭐ 済':'☆ 登録';db.transaction('m','readwrite').objectStore('m').put(cur);rnd()}
-function togPl(){if(pl.paused){pl.play();document.getElementById('mp-b').textContent='⏸'}else{pl.pause();document.getElementById('mp-b').textContent='▶'}}
-function clMp(){pl.pause();pl.src='';document.getElementById('mp').classList.remove('active')}
-function lk(){if(!cur)return;cur.l++;document.getElementById('p-lk').textContent=cur.l;db.transaction('m','readwrite').objectStore('m').put(cur);rnd();rndStats()}
-function addCm(){const i=document.getElementById('v-ci');if(!i.value||!cur)return;cur.c.push(curUser().name+': '+i.value);i.value='';db.transaction('m','readwrite').objectStore('m').put(cur);rCm()}
-function rCm(){document.getElementById('v-cm').innerHTML=cur.c.map(c=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid #222">💬 ${c}</div>`).join('')||'<div style="font-size:11px;color:#666">コメントなし</div>'}
-function setSlp(m){
-  clearTimeout(slpTm);closeM('m-slp');const b=document.getElementById('b-slp');
-  if(!m){b.textContent='💤';return alert('スリープタイマーを解除しました')}
-  b.textContent='💤'+m+'m';slpTm=setTimeout(()=>{pl.pause();spLive(1);document.getElementById('mp-b').textContent='▶';b.textContent='💤'},m*60000);alert(m+'分後に自動停止します');
-}
-function togAuth(){if(unl){unl=0;document.getElementById('sc-box').style.display='none';document.getElementById('b-lock').textContent='🔒 ロック解除'}else{document.getElementById('au-i').value='';openM('m-au')}}
-function chkAu(){if(document.getElementById('au-i').value===(localStorage.getItem('yp')||'000-000-00')){unl=1;closeM('m-au');document.getElementById('sc-box').style.display='block';document.getElementById('b-lock').textContent='🔓 ロック'}else alert('暗証番号が違います')}
-async function stLive(m){
-  spLive(1);lmd=m;
-  try{
-    stm=await navigator.mediaDevices.getUserMedia(m==='cam'?{video:{facingMode:fac},audio:true}:{video:false,audio:true});
-    document.getElementById('lv').srcObject=stm;document.getElementById('ro').classList.toggle('active',m==='rad');
-    chunks=[];rec=new MediaRecorder(stm);rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};
-    rec.onstop=()=>{
-      if(!chunks.length)return;const blob=new Blob(chunks,{type:m==='cam'?'video/mp4':'audio/mp4'});const tit=document.getElementById('i-tit').value||'ライブアーカイブ';
-      const tx=db.transaction('m','readwrite');tx.objectStore('m').put({id:Date.now(),t:'[アーカイブ] '+tit,kd:'normal',tp:m==='cam'?'video':'music',ac:'public',b:blob,th:dTh,v:0,l:0,c:[],fav:0});
-      tx.oncomplete=()=>{ldDb();alert('配信録画をホームに保存しました！')};
+
+function saveChannelSettings() {
+  channelData.name = document.getElementById('setChName').value.trim() || 'yourmail Official';
+  channelData.subs = Number(document.getElementById('setChSubs').value) || 0;
+  const file = document.getElementById('setChAvatarFile').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+        c.getContext('2d').drawImage(img, 0, 0, 160, 160);
+        channelData.avatar = c.toDataURL('image/jpeg', 0.8);
+        saveChannelToCloud(); applyChannelUI(); alert('保存して同期しました！');
+      };
+      img.src = e.target.result;
     };
-    rec.start();liv=1;document.getElementById('lb').textContent='● REC LIVE';let v=18;document.getElementById('vc').textContent='👁 '+v;
-    tm1=setInterval(()=>{v=Math.max(3,v+Math.floor(Math.random()*5)-2);document.getElementById('vc').textContent='👁 '+v},3000);
-    tm2=setInterval(()=>{if(Math.random()>.4){apC(['ユイ','ケンタ','さくら'][Math.floor(Math.random()*3)],['初見です！','音質最高！','こんばんは〜'][Math.floor(Math.random()*3)],1);rx('❤️')}},4000);
-  }catch(e){alert('カメラ/マイクを許可してください')}
+    reader.readAsDataURL(file);
+  } else {
+    saveChannelToCloud(); applyChannelUI(); alert('保存して同期しました！');
+  }
 }
-function swCam(){if(liv&&lmd==='cam'){fac=fac==='user'?'environment':'user';stLive('cam')}}
-function spLive(s){
-  if(rec&&rec.state!=='inactive'){if(s)chunks=[];rec.stop()}if(stm){stm.getTracks().forEach(t=>t.stop());stm=null}
-  document.getElementById('lv').srcObject=null;document.getElementById('ro').classList.remove('active');liv=0;document.getElementById('lb').textContent='OFFLINE';document.getElementById('vc').textContent='👁 0';
-  clearInterval(tm1);clearInterval(tm2);if(!s)apC('システム','配信終了');
+
+function saveChannelToCloud() {
+  localStorage.setItem('yl_channel', JSON.stringify(channelData));
+  if (roomRef) roomRef.child('channel').set(channelData);
 }
-function sChat(){const i=document.getElementById('ci');if(!i.value)return;apC(curUser().name,i.value,mem);i.value=''}
-function sSc(){
-  const [a,c]=document.getElementById('sc-t').value.split('|'),m=document.getElementById('sc-m').value||'ナイス配信！',un=curUser().name;
-  apC(un,`¥${Number(a).toLocaleString()} ${m}`,mem,c);scs[un]=(scs[un]||0)+Number(a);
-  document.getElementById('rk').innerHTML=Object.entries(scs).sort((x,y)=>y[1]-x[1]).map(([u,v],i)=>`<div class="rp">🏆${i+1}位 ${u} ¥${v.toLocaleString()}</div>`).join('');
-  document.getElementById('sc-m').value='';closeM('m-sc');rndStats();
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  btn.classList.add('active');
 }
-function apC(u,t,m,c){const b=document.getElementById('cb'),d=document.createElement('div');d.className='cm'+(c?' sp':'');if(c)d.style.background=c;d.innerHTML=`${m?'👑':''}<b>${u}:</b> ${t}`;b.appendChild(d);b.scrollTop=b.scrollHeight}
-function rx(e){const s=document.createElement('span');s.className='fe';s.textContent=e;s.style.left=(20+Math.random()*60)+'%';document.getElementById('rl').appendChild(s);setTimeout(()=>s.remove(),2000)}
-init();
+
+let idb = null, localMediaList = [];
+
+function initDB() {
+  return new Promise((resolve) => {
+    const req = indexedDB.open('YourmailLiveDB', 2);
+    req.onupgradeneeded = (e) => {
+      if (!e.target.result.objectStoreNames.contains('media')) e.target.result.createObjectStore('media', { keyPath: 'id' });
+    };
+    req.onsuccess = (e) => { idb = e.target.result; loadAllMedia().then(resolve); };
+  });
+}
+
+function loadAllMedia() {
+  return new Promise((resolve) => {
+    if (!idb) return resolve([]);
+    const req = idb.transaction('media', 'readonly').objectStore('media').getAll();
+    req.onsuccess = () => {
+      localMediaList = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+      renderMedia(); renderStudioMedia(); resolve(localMediaList);
+    };
+  });
+}
+
+function uploadMedia() {
+  const title = document.getElementById('upTitle').value.trim();
+  const type = document.getElementById('upType').value;
+  const file = document.getElementById('upFile').files[0];
+  const lyrics = document.getElementById('upLyrics').value.trim();
+  if (!title || !file) return alert('タイトルとファイルを選択してください！');
+  const tx = idb.transaction('media', 'readwrite');
+  tx.objectStore('media').put({ id: 'm_' + Date.now(), title, type, lyrics, blob: file, createdAt: Date.now() });
+  tx.oncomplete = () => {
+    document.getElementById('upTitle').value = '';
+    document.getElementById('upFile').value = '';
+    document.getElementById('upLyrics').value = '';
+    loadAllMedia(); alert('追加しました！');
+  };
+}
+
+function deleteMedia(id) {
+  if (!confirm('削除しますか？')) return;
+  const tx = idb.transaction('media', 'readwrite');
+  tx.objectStore('media').delete(id);
+  tx.oncomplete = () => loadAllMedia();
+}
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderMedia();
+}
+
+function renderMedia() {
+  const grid = document.getElementById('mediaGrid');
+  grid.innerHTML = '';
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = localMediaList.filter(m => {
+    const matchType = currentFilter === 'all' || m.type === currentFilter;
+    return matchType && (m.title.toLowerCase().includes(q) || (m.lyrics || '').toLowerCase().includes(q));
+  });
+  if (!filtered.length) {
+    grid.textContent = 'まだ動画や音楽がありません。「🎬 スタジオ」タブから追加できます！';
+    grid.style.cssText = 'text-align:center; color:var(--text-sub); padding:40px 10px; font-size:13px;';
+    return;
+  }
+  grid.style.cssText = '';
+  filtered.forEach(m => {
+    const st = mediaStats[m.id] || { views: 0, likes: 0 };
+    const card = document.createElement('div');
+    card.className = 'media-card';
+    card.onclick = () => openPlayer(m.id);
+    const wrap = document.createElement('div');
+    wrap.className = 'thumb-wrap';
+    const cover = document.createElement('div');
+    cover.className = 'music-cover';
+    if (m.type !== 'music') cover.style.background = 'linear-gradient(135deg,#0f2027,#2c5364)';
+    const icon = document.createElement('span');
+    icon.style.fontSize = '42px';
+    icon.textContent = m.type === 'music' ? '🎧' : '▶️';
+    const sub = document.createElement('span');
+    sub.style.cssText = 'font-size:12px; opacity:0.8;';
+    sub.textContent = m.type === 'music' ? 'AUDIO TRACK' : 'TAP TO PLAY';
+    cover.append(icon, sub);
+    const badge = document.createElement('span');
+    badge.className = 'type-badge';
+    badge.textContent = m.type === 'music' ? '🎵 MUSIC' : '🎬 VIDEO';
+    wrap.append(cover, badge);
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    const t = document.createElement('div');
+    t.className = 'card-title'; t.textContent = m.title;
+    const meta = document.createElement('div');
+    meta.className = 'card-meta';
+    meta.textContent = channelData.name + ' ・ ' + (st.views || 0) + '回再生 ・ 👍 ' + (st.likes || 0);
+    body.append(t, meta);
+    card.append(wrap, body);
+    grid.appendChild(card);
+  });
+}
+
+function renderStudioMedia() {
+  const list = document.getElementById('studioMediaList');
+  list.innerHTML = '';
+  if (!localMediaList.length) {
+    list.textContent = '保存済みメディアはありません';
+    list.style.cssText = 'font-size:12px; color:var(--text-sub);';
+    return;
+  }
+  list.style.cssText = '';
+  localMediaList.forEach(m => {
+    const row = document.createElement('div');
+    row.style.cssText = 'background:var(--surface); padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;';
+    const label = document.createElement('div');
+    label.style.cssText = 'font-size:13px; font-weight:700;';
+    label.textContent = (m.type === 'music' ? '🎵 ' : '🎬 ') + m.title;
+    const del = document.createElement('button');
+    del.className = 'btn btn-primary'; del.style.padding = '5px 10px'; del.textContent = '削除';
+    del.onclick = () => deleteMedia(m.id);
+    row.append(label, del);
+    list.appendChild(row);
+  });
+}
+
+function openPlayer(id) {
+  const item = localMediaList.find(m => m.id === id);
+  if (!item) return;
+  activeMediaId = id;
+  if (roomRef) roomRef.child('stats/' + id + '/views').transaction(v => (v || 0) + 1);
+  const url = URL.createObjectURL(item.blob);
+  const container = document.getElementById('playerContainer');
+  container.innerHTML = '';
+  if (item.type === 'music') {
+    const box = document.createElement('div');
+    box.style.cssText = 'padding:24px 16px; text-align:center; background:linear-gradient(135deg,#1f1c2c,#928dab);';
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:54px; margin-bottom:12px;'; note.textContent = '🎵';
+    const audio = document.createElement('audio');
+    audio.controls = true; audio.autoplay = true; audio.style.width = '100%'; audio.src = url;
+    box.append(note, audio); container.appendChild(box);
+  } else {
+    const video = document.createElement('video');
+    video.controls = true; video.autoplay = true; video.playsInline = true;
+    video.style.cssText = 'width:100%; max-height:320px;'; video.src = url;
+    container.appendChild(video);
+  }
+  document.getElementById('playerTitle').textContent = item.title;
+  const st = mediaStats[id] || { views: 0, likes: 0 };
+  document.getElementById('playerMeta').textContent = channelData.name + ' ・ ' + ((st.views || 0) + 1) + '回再生';
+  document.getElementById('playerLikes').textContent = st.likes || 0;
+  const lyricsWrap = document.getElementById('playerLyricsWrap');
+  if (item.lyrics) {
+    lyricsWrap.style.display = 'block';
+    document.getElementById('playerLyrics').textContent = item.lyrics;
+  } else lyricsWrap.style.display = 'none';
+  renderMediaComments(id);
+  document.getElementById('playerModal').classList.add('active');
+}
+
+function closePlayer() {
+  document.getElementById('playerContainer').innerHTML = '';
+  document.getElementById('playerModal').classList.remove('active');
+  activeMediaId = null;
+}
+
+function likeCurrentMedia() {
+  if (activeMediaId && roomRef) roomRef.child('stats/' + activeMediaId + '/likes').transaction(v => (v || 0) + 1);
+}
+
+function postMediaComment() {
+  if (!activeMediaId) return;
+  const input = document.getElementById('mediaCommentInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const author = document.getElementById('chatName').value.trim() || 'リスナー';
+  if (roomRef) roomRef.child('comments/' + activeMediaId).push({ author, text, ts: Date.now() });
+  input.value = '';
+}
+function renderMediaComments(id) {
+  const list = document.getElementById('mediaCommentsList');
+  list.innerHTML = '';
+  const arr = Object.values((mediaStats[id] && mediaStats[id].comments) || {}).sort((a, b) => b.ts - a.ts);
+  if (!arr.length) {
+    list.textContent = 'まだコメントはありません';
+    list.style.cssText = 'font-size:12px; color:var(--text-sub);';
+    return;
+  }
+  list.style.cssText = 'display:flex; flex-direction:column; gap:8px;';
+  arr.forEach(c => {
+    const item = document.createElement('div');
+    item.style.cssText = 'background:var(--surface); padding:8px 10px; border-radius:8px; font-size:13px;';
+    const a = document.createElement('div');
+    a.style.cssText = 'font-size:11px; color:var(--text-sub); margin-bottom:2px;'; a.textContent = c.author;
+    const t = document.createElement('div'); t.textContent = c.text;
+    item.append(a, t); list.appendChild(item);
+  });
+}
+
+function setSleepTimer(mins) {
+  if (sleepTimerId) clearTimeout(sleepTimerId);
+  const m = Number(mins);
+  if (m > 0) sleepTimerId = setTimeout(() => { closePlayer(); alert('💤 スリープタイマーで停止しました'); }, m * 60000);
+}
+
+function unlockStudio() {
+  if (document.getElementById('passcodeInput').value.trim() === studioPasscode) {
+    document.getElementById('studioLockBox').style.display = 'none';
+    document.getElementById('studioContent').style.display = 'block';
+  } else alert('パスコードが違います');
+}
+
+function changePasscode() {
+  const np = document.getElementById('newPasscode').value.trim();
+  if (!np) return alert('新しいパスコードを入力してください');
+  studioPasscode = np; localStorage.setItem('yl_passcode', np);
+  document.getElementById('newPasscode').value = ''; alert('パスコードを変更しました！');
+}
+
+let liveStream = null, facingMode = 'user', micEnabled = true;
+
+async function toggleLiveStream() {
+  const btn = document.getElementById('startLiveBtn'), badge = document.getElementById('liveStatusBadge'), video = document.getElementById('liveVideo');
+  if (liveStream) {
+    liveStream.getTracks().forEach(t => t.stop());
+    liveStream = null; video.srcObject = null;
+    btn.textContent = '📡 配信開始'; badge.textContent = '● 待機中'; badge.style.background = '#555';
+    return;
+  }
+  try {
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
+    video.srcObject = liveStream;
+    btn.textContent = '⏹ 配信終了'; badge.textContent = '● LIVE配信中'; badge.style.background = '#ff0033';
+  } catch (e) { alert('カメラ・マイクの許可が必要です'); }
+}
+
+async function switchCamera() {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  if (liveStream) {
+    liveStream.getTracks().forEach(t => t.stop());
+    liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: micEnabled });
+    document.getElementById('liveVideo').srcObject = liveStream;
+  }
+}
+
+function toggleMic() {
+  if (!liveStream) return;
+  micEnabled = !micEnabled;
+  liveStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+  alert(micEnabled ? '🎤 マイクON' : '🔇 マイクミュート');
+}
+
+function playSE(type) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const now = ctx.currentTime;
+  if (type === 'applause') {
+    for (let i = 0; i < 16; i++) {
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.exp(-j / (d.length * 0.3));
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = 0.25;
+      src.connect(g); g.connect(ctx.destination); src.start(now + i * 0.06);
+    }
+  } else if (type === 'drum') {
+    for (let i = 0; i < 12; i++) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(140 - i * 4, now + i * 0.07);
+      g.gain.setValueAtTime(0.35, now + i * 0.07); g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.07 + 0.06);
+      o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.06);
+    }
+  } else if (type === 'fanfare') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now + idx * 0.14);
+      g.gain.setValueAtTime(0.22, now + idx * 0.14); g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.14 + 0.5);
+      o.connect(g); g.connect(ctx.destination); o.start(now + idx * 0.14); o.stop(now + idx * 0.14 + 0.5);
+    });
+  } else if (type === 'siren') {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(600, now); o.frequency.linearRampToValueAtTime(1200, now + 0.4); o.frequency.linearRampToValueAtTime(600, now + 0.8);
+    g.gain.value = 0.25; o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.85);
+  }
+}
+
+let selectedSc = { amount: 200, cls: 'sc-blue' };
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const name = document.getElementById('chatName').value.trim() || 'ゲスト';
+  if (roomRef) roomRef.child('chat').push({ name, text, sc: null, ts: Date.now() });
+  input.value = '';
+}
+
+function openSuperChat() { document.getElementById('scModal').classList.add('active'); }
+function selectScTier(amount, cls) { selectedSc = { amount, cls }; }
+
+function sendSuperChat() {
+  const text = document.getElementById('scText').value.trim() || '応援してます！';
+  const name = document.getElementById('chatName').value.trim() || 'サポーター';
+  if (roomRef) roomRef.child('chat').push({ name, text, sc: selectedSc, ts: Date.now() });
+  document.getElementById('scText').value = '';
+  document.getElementById('scModal').classList.remove('active');
+}
+
+function insertSetlistTemplate() {
+  document.getElementById('postInput').value += "\n【🎵 本日のセットリスト】\n1. オープニング曲\n2. \n3. \nアンコール: \n";
+}
+
+function publishPost() {
+  const text = document.getElementById('postInput').value.trim();
+  if (!text) return;
+  const author = document.getElementById('postAuthor').value.trim() || channelData.name;
+  const id = 'p_' + Date.now();
+  if (roomRef) roomRef.child('posts/' + id).set({ id, author, text, likes: 0, ts: Date.now() });
+  document.getElementById('postInput').value = '';
+}
+
+function likePost(id) {
+  if (roomRef) roomRef.child('posts/' + id + '/likes').transaction(v => (v || 0) + 1);
+}
+
+function renderCommunity() {
+  const list = document.getElementById('communityList');
+  list.innerHTML = '';
+  const arr = Object.values(communityPosts).sort((a, b) => b.ts - a.ts);
+  if (!arr.length) {
+    list.textContent = 'まだ投稿がありません。最初の投稿をしてみよう！';
+    list.style.cssText = 'text-align:center; color:var(--text-sub); padding:30px; font-size:13px;';
+    return;
+  }
+  list.style.cssText = '';
+  arr.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'post-card';
+    const top = document.createElement('div');
+    top.style.cssText = 'display:flex; justify-content:space-between; font-size:12px; color:var(--text-sub);';
+    const auth = document.createElement('strong');
+    auth.style.color = '#fff'; auth.textContent = p.author;
+    const dt = document.createElement('span');
+    dt.textContent = new Date(p.ts).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    top.append(auth, dt);
+    const body = document.createElement('div');
+    body.className = 'post-text'; body.textContent = p.text;
+    const btn = document.createElement('button');
+    btn.className = 'btn'; btn.style.padding = '5px 10px';
+    btn.textContent = '❤️ いいね ' + (p.likes || 0);
+    btn.onclick = () => likePost(p.id);
+    card.append(top, body, btn);
+    list.appendChild(card);
+  });
+}
+
+function startRealtimeSync() {
+  roomRef.child('channel').on('value', snap => {
+    if (snap.val()) { channelData = snap.val(); localStorage.setItem('yl_channel', JSON.stringify(channelData)); applyChannelUI(); }
+  });
+  roomRef.child('chat').limitToLast(50).on('value', snap => {
+    const box = document.getElementById('chatMessages');
+    box.innerHTML = '';
+    Object.values(snap.val() || {}).forEach(m => {
+      const div = document.createElement('div');
+      if (m.sc) {
+        div.className = 'superchat ' + m.sc.cls;
+        const head = document.createElement('div');
+        head.style.fontSize = '11px'; head.textContent = m.name + ' ・ ¥' + Number(m.sc.amount).toLocaleString();
+        const msg = document.createElement('div'); msg.textContent = m.text;
+        div.append(head, msg);
+      } else {
+        div.className = 'chat-msg';
+        const nm = document.createElement('strong');
+        nm.style.color = 'var(--accent-blue)'; nm.textContent = m.name + ': ';
+        div.append(nm, document.createTextNode(m.text));
+      }
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+  roomRef.child('posts').on('value', snap => { communityPosts = snap.val() || {}; renderCommunity(); });
+  roomRef.child('stats').on('value', snap => {
+    const st = snap.val() || {};
+    Object.keys(st).forEach(k => { mediaStats[k] = { ...(mediaStats[k] || {}), ...st[k] }; });
+    renderMedia();
+    if (activeMediaId && mediaStats[activeMediaId]) document.getElementById('playerLikes').textContent = mediaStats[activeMediaId].likes || 0;
+  });
+  roomRef.child('comments').on('value', snap => {
+    const cm = snap.val() || {};
+    Object.keys(cm).forEach(k => { mediaStats[k] = { ...(mediaStats[k] || {}), comments: cm[k] }; });
+    if (activeMediaId) renderMediaComments(activeMediaId);
+  });
+  const myPresence = roomRef.child('presence').push(true);
+  myPresence.onDisconnect().remove();
+  roomRef.child('presence').on('value', snap => { document.getElementById('viewerCount').textContent = snap.numChildren() || 1; });
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  generateAppIcon();
+  applyChannelUI();
+  await initDB();
+  await initFirebase();
+});
 </script>
 </body>
 </html>
