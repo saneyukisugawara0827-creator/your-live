@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>yourmail ライブ＆チャット</title>
+  <script src="https://cloudflare.com"></script>
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #3b82f6; --live: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
@@ -60,7 +61,7 @@
     <button id="reconnectBtn" class="btn-sub" style="width:100%;">再接続する</button>
   </div>
   <div id="chatArea" class="chat-area">
-    <div class="msg system">プログラムを読み込んでいます...</div>
+    <div class="msg system">yourmail のルームに接続しています...</div>
   </div>
   <form id="chatForm" class="chat-input-bar">
     <input type="text" id="chatInput" placeholder="メッセージを入力..." autocomplete="off" required />
@@ -91,12 +92,11 @@
     let peer = null, isStreamerMode = false, isLive = false, localStream = null, connections = [], hostConnection = null;
     window.addEventListener('beforeunload', cleanupPeer);
 
-    // 通信ライブラリを分割文字列から安全に読み込み
-    const sdk = document.createElement('script');
-    sdk.src = 'https://' + 'https://cloudflare.com' + '/ajax/libs/peerjs/1.5.4/peerjs.min.js';
-    sdk.onload = () => initViewerMode();
-    sdk.onerror = () => alert('通信プログラムの読み込みに失敗しました。通信環境を確認してください。');
-    document.head.appendChild(sdk);
+    if (typeof Peer === 'undefined') {
+      alert('通信プログラムの読み込みに失敗しました。通信環境を確認してください。');
+    } else {
+      initViewerMode();
+    }
 
     function cleanupPeer() {
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
