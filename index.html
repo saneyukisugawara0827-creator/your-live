@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>yourmail Live</title>
+<link rel="apple-touch-icon" href="logo.png.JPG">
 <style>
 :root{--bg:#0f0f0f;--c:#1c1c1c;--c2:#282828;--r:#ff0033;--g:#ffd700;--gr:#2ba640;--s:#aaa}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -12,8 +13,7 @@ body{background:var(--bg);color:#fff;padding-bottom:130px;user-select:none}
 button,input,select,textarea{border:none;outline:none;border-radius:8px;font-size:14px}
 button{cursor:pointer;font-weight:700}
 header{position:sticky;top:0;z-index:100;background:#0f0f0f;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
-.logo{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
-.badge{background:var(--r);padding:2px 7px;border-radius:6px;font-size:11px}
+.logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
 .bi{background:var(--c2);color:#fff;padding:7px 10px;font-size:12px;white-space:nowrap}
 main{padding:12px;max-width:600px;margin:auto}
 .tab{display:none}.tab.active{display:block}
@@ -55,7 +55,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
 </head>
 <body>
 <header>
-  <div class="logo"><span class="badge">▶</span><span id="h-name">yourmail Live</span></div>
+  <div class="logo"><img src="logo.png.JPG" style="width:28px;height:28px;border-radius:6px;object-fit:cover"><span id="h-name">yourmail Live</span></div>
   <div style="display:flex;gap:5px">
     <button class="bi" id="b-slp" onclick="openM('m-slp')">💤</button>
     <button class="bi" id="b-mem" onclick="togMem()">👑 登録</button>
@@ -225,7 +225,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
 <script>
 let db,ml=[],flt='all',cur=null,mem=0,unl=0,stm=null,rec=null,chunks=[],fac='user',lmd='cam',liv=0,tm1,tm2,slpTm=null,scs={},que=[],spd=1;
 const dTh="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23222'/><text x='80' y='52' font-size='24' fill='%23ff0033' text-anchor='middle'>▶</text></svg>";
-const dAv="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ff0033'/><text x='50' y='62' font-size='45' fill='white' text-anchor='middle'>Y</text></svg>";
+const dAv="logo.png.JPG";
 const pl=document.getElementById('pl');
 function init(){ldSet();const r=indexedDB.open('yl_db',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('m',{keyPath:'id'});r.onsuccess=e=>{db=e.target.result;ldDb()};rndComm()}
 function setCol(c){localStorage.setItem('yc',c);document.documentElement.style.setProperty('--r',c)}
@@ -235,9 +235,6 @@ function ldSet(){
   document.getElementById('h-name').textContent=n;document.getElementById('c-name').textContent=n;
   document.getElementById('r-name').textContent=n+' ラジオ中';document.getElementById('c-sub').textContent='登録者 '+s+'人';
   document.getElementById('s-name').value=n;document.getElementById('s-sub').value=s;document.getElementById('s-pw').value=p;document.getElementById('c-av').src=a;
-  const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
-  x.fillStyle=c0;x.fillRect(0,0,180,180);x.fillStyle='#fff';x.font='bold 80px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n[0].toUpperCase(),90,95);
-  let l=document.querySelector("link[rel='apple-touch-icon']")||document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL();document.head.appendChild(l);
 }
 function saveSet(){
   localStorage.setItem('yn',document.getElementById('s-name').value||'yourmail Live');
@@ -336,7 +333,7 @@ function setSlp(m){
   if(!m){b.textContent='💤';return alert('スリープタイマーを解除しました')}
   b.textContent='💤'+m+'m';slpTm=setTimeout(()=>{pl.pause();spLive(1);document.getElementById('mp-b').textContent='▶';b.textContent='💤'},m*60000);alert(m+'分後に自動停止します');
 }
-  function togAuth(){if(unl){unl=0;document.getElementById('sc-box').style.display='none';document.getElementById('b-lock').textContent='🔒 ロック解除'}else{document.getElementById('au-i').value='';openM('m-au')}}
+function togAuth(){if(unl){unl=0;document.getElementById('sc-box').style.display='none';document.getElementById('b-lock').textContent='🔒 ロック解除'}else{document.getElementById('au-i').value='';openM('m-au')}}
 function chkAu(){if(document.getElementById('au-i').value===(localStorage.getItem('yp')||'000-000-00')){unl=1;closeM('m-au');document.getElementById('sc-box').style.display='block';document.getElementById('b-lock').textContent='🔓 ロック'}else alert('暗証番号が違います')}
 async function stLive(m){
   spLive(1);lmd=m;
@@ -373,4 +370,3 @@ init();
 </script>
 </body>
 </html>
-
