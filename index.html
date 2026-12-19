@@ -14,7 +14,7 @@ button{cursor:pointer;font-weight:700}
 header{position:sticky;top:0;z-index:100;background:#0f0f0f;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222}
 .logo{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
 .badge{background:var(--r);padding:2px 7px;border-radius:6px;font-size:11px}
-.bi{background:var(--c2);color:#fff;padding:7px 11px;font-size:12px}
+.bi{background:var(--c2);color:#fff;padding:7px 10px;font-size:12px;white-space:nowrap}
 main{padding:12px;max-width:600px;margin:auto}
 .tab{display:none}.tab.active{display:block}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
@@ -30,14 +30,14 @@ main{padding:12px;max-width:600px;margin:auto}
 #rl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.fe{position:absolute;bottom:8px;font-size:24px;animation:up 2s ease-out forwards}
 @keyframes up{to{transform:translateY(-160px);opacity:0}}
 .rk{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.rp{background:#262010;border:1px solid #5c4814;color:var(--g);padding:3px 9px;border-radius:12px;font-size:11px;white-space:nowrap}
-.cb{background:var(--c);border-radius:12px;height:150px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;border:1px solid #2a2a2a;font-size:13px}
+.cb{background:var(--c);border-radius:12px;height:145px;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;border:1px solid #2a2a2a;font-size:13px}
 .cm.sp{padding:6px 8px;border-radius:6px;color:#000;font-weight:700}
 .cc{display:flex;gap:6px;margin-top:8px}.cc input{flex:1;background:var(--c2);color:#fff;padding:9px}
 .box{background:var(--c);border-radius:12px;padding:12px;margin-top:12px;border:1px solid #333}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.br{background:var(--r);color:#fff;padding:10px}.bd{background:var(--c2);color:#fff;padding:10px}.bg{background:var(--g);color:#000;padding:10px}
+.br{background:var(--r);color:#fff;padding:10px}.bd{background:var(--c2);color:#fff;padding:10px}.bg{background:var(--g);color:#000;padding:10px}.bgr{background:var(--gr);color:#fff;padding:10px}
 .fr{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.fr label{font-size:11px;color:var(--s)}.fr input,.fr select{background:var(--c2);color:#fff;padding:8px;border:1px solid #383838}
-.mp{position:fixed;bottom:58px;left:0;right:0;height:58px;background:#1c1c1c;border-top:1px solid #333;display:none;align-items:center;padding:0 10px;gap:8px;z-index:150}.mp.active{display:flex}
+.mp{position:fixed;bottom:58px;left:0;right:0;height:58px;background:#1c1c1c;border-top:1px solid #333;display:none;align-items:center;padding:0 10px;gap:6px;z-index:150}.mp.active{display:flex}
 .md{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;padding:14px;overflow-y:auto}.md.active{display:flex}
 .mc{background:var(--c);border-radius:14px;padding:14px;margin:auto;width:100%;max-width:420px;border:1px solid #333}
 .sl{position:fixed;inset:0;background:#000;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#666}.sl.active{display:flex}
@@ -48,21 +48,36 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
 <body>
 <header>
   <div class="logo"><span class="badge">▶</span><span id="h-name">yourmail Live</span></div>
-  <div style="display:flex;gap:6px">
-    <button class="bi" id="b-mem" onclick="togMem()">👑 メンバー登録</button>
+  <div style="display:flex;gap:5px">
+    <button class="bi" id="b-slp" onclick="openM('m-slp')">💤</button>
+    <button class="bi" id="b-mem" onclick="togMem()">👑 登録</button>
     <button class="bi" onclick="openM('m-up')">＋ 投稿</button>
   </div>
 </header>
 <main>
   <section id="t-home" class="tab active">
-    <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto">
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <input id="q" placeholder="🔍 タイトル検索..." oninput="rnd()" style="flex:1;background:var(--c2);color:#fff;padding:8px 10px">
+      <select id="srt" onchange="rnd()" style="background:var(--c2);color:#fff;padding:0 8px;font-size:12px">
+        <option value="new">新着順</option>
+        <option value="view">再生数順</option>
+        <option value="like">高評価順</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:10px;overflow-x:auto">
       <button class="bi" onclick="flt='all';rnd()">すべて</button>
       <button class="bi" onclick="flt='video';rnd()">🎬 動画</button>
       <button class="bi" onclick="flt='music';rnd()">🎵 音楽</button>
+      <button class="bi" onclick="flt='fav';rnd()">⭐ プレイリスト</button>
       <button class="bi" onclick="flt='member';rnd()">👑 限定</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="bgr" style="flex:1;padding:8px;font-size:12px" onclick="playAll(0)">▶ 連続再生</button>
+      <button class="bd" style="flex:1;padding:8px;font-size:12px" onclick="playAll(1)">🔀 シャッフル</button>
     </div>
     <div class="grid" id="list"></div>
   </section>
+
   <section id="t-live" class="tab">
     <div class="stage">
       <video id="lv" autoplay playsinline muted></video>
@@ -97,11 +112,12 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
           <button class="br" onclick="stLive('cam')">📹 カメラ配信</button>
           <button class="bd" onclick="stLive('rad')">📻 ラジオ配信</button>
           <button class="bd" onclick="swCam()">🔄 カメラ切替</button>
-          <button class="bd" onclick="spLive()">⏹ 配信終了</button>
+          <button class="bd" onclick="spLive()">⏹ 終了＆録画保存</button>
         </div>
       </div>
     </div>
   </section>
+
   <section id="t-ch" class="tab">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <img id="c-av" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--r)" src="">
@@ -119,16 +135,23 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
   </section>
 </main>
 <div class="mp" id="mp">
-  <img id="mp-t" style="width:40px;height:40px;border-radius:6px;object-fit:cover">
-  <div style="flex:1;overflow:hidden" onclick="openM('m-pl')"><b id="mp-n" style="font-size:13px;white-space:nowrap"></b></div>
+  <img id="mp-t" style="width:38px;height:38px;border-radius:6px;object-fit:cover">
+  <div style="flex:1;overflow:hidden" onclick="openM('m-pl')"><b id="mp-n" style="font-size:12px;white-space:nowrap"></b></div>
   <button class="bi" id="mp-b" onclick="togPl()">⏸</button>
+  <button class="bi" onclick="nxtPl()">⏭</button>
   <button class="bi" onclick="document.getElementById('sl').classList.add('active')">🔒</button>
   <button class="bi" onclick="clMp()">✕</button>
 </div>
 
 <div class="md" id="m-pl"><div class="mc">
   <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b id="p-tit"></b><button class="bi" onclick="closeM('m-pl')">✕</button></div>
-  <video id="pl" controls playsinline style="width:100%;border-radius:8px;background:#000;max-height:220px"></video>
+  <video id="pl" controls playsinline style="width:100%;border-radius:8px;background:#000;max-height:220px" onended="nxtPl()"></video>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:4px">
+    <button class="bi" onclick="pl.currentTime-=10">⏪10s</button>
+    <button class="bi" onclick="pl.currentTime+=10">10s⏩</button>
+    <button class="bi" id="b-spd" onclick="chgSpd()">1.0x</button>
+    <button class="bi" id="b-fav" onclick="togFav()">☆ 登録</button>
+  </div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
     <span style="font-size:12px;color:var(--s)" id="p-mt"></span>
     <div style="display:flex;gap:6px">
@@ -136,7 +159,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
       <button class="bi" onclick="pl.loop=!pl.loop;this.textContent=pl.loop?'🔁 ON':'🔁 OFF'">🔁 OFF</button>
     </div>
   </div>
-  <div id="v-cm" style="max-height:110px;overflow-y:auto;background:#141414;border-radius:8px;padding:6px;margin-top:8px"></div>
+  <div id="v-cm" style="max-height:100px;overflow-y:auto;background:#141414;border-radius:8px;padding:6px;margin-top:8px"></div>
   <div class="cc"><input id="v-ci" placeholder="コメント..."><button class="br" onclick="addCm()">投稿</button></div>
 </div></div>
 
@@ -147,6 +170,16 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
   <div class="fr"><label>サムネイル（任意）</label><input type="file" id="u-i" accept="image/*"></div>
   <div class="fr"><label>公開範囲</label><select id="u-a"><option value="public">🌐 全体公開</option><option value="member">👑 メンバー限定</option></select></div>
   <button class="br" style="width:100%" onclick="up()">保存して公開</button>
+</div></div>
+
+<div class="md" id="m-slp"><div class="mc">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>💤 スリープタイマー</b><button class="bi" onclick="closeM('m-slp')">✕</button></div>
+  <div class="sg">
+    <button class="bd" onclick="setSlp(15)">15分後</button>
+    <button class="bd" onclick="setSlp(30)">30分後</button>
+    <button class="bd" onclick="setSlp(60)">60分後</button>
+    <button class="br" onclick="setSlp(0)">解除</button>
+  </div>
 </div></div>
 
 <div class="md" id="m-sc"><div class="mc">
@@ -170,7 +203,7 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
   <button class="ni" onclick="swTab('ch',this)"><span>👤</span>チャンネル</button>
 </nav>
 <script>
-let db,ml=[],flt='all',cur=null,mem=0,unl=0,stm=null,fac='user',lmd='cam',liv=0,tm1,tm2,scs={};
+let db,ml=[],flt='all',cur=null,mem=0,unl=0,stm=null,rec=null,chunks=[],fac='user',lmd='cam',liv=0,tm1,tm2,slpTm=null,scs={},que=[],spd=1;
 const dTh="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23222'/><text x='80' y='52' font-size='24' fill='%23ff0033' text-anchor='middle'>▶</text></svg>";
 const dAv="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ff0033'/><text x='50' y='62' font-size='45' fill='white' text-anchor='middle'>Y</text></svg>";
 const pl=document.getElementById('pl');
@@ -210,27 +243,34 @@ function openM(id){document.getElementById(id).classList.add('active')}
 function closeM(id){document.getElementById(id).classList.remove('active')}
 function togMem(){
   mem=!mem;const b=document.getElementById('b-mem');
-  b.textContent=mem?'👑 メンバー済':'👑 メンバー登録';b.style.background=mem?'var(--gr)':'var(--c2)';rnd();
+  b.textContent=mem?'👑 済':'👑 登録';b.style.background=mem?'var(--gr)':'var(--c2)';rnd();
 }
 function up(){
   const t=document.getElementById('u-t').value||'無題',f=document.getElementById('u-f').files[0],im=document.getElementById('u-i').files[0],ac=document.getElementById('u-a').value;
   if(!f)return alert('ファイルを選択してください');
   const go=th=>{
     const tx=db.transaction('m','readwrite');
-    tx.objectStore('m').put({id:Date.now(),t,tp:f.type.startsWith('audio')?'music':'video',ac,b:f,th:th||dTh,v:0,l:0,c:[]});
+    tx.objectStore('m').put({id:Date.now(),t,tp:f.type.startsWith('audio')?'music':'video',ac,b:f,th:th||dTh,v:0,l:0,c:[],fav:0});
     tx.oncomplete=()=>{closeM('m-up');document.getElementById('u-t').value='';document.getElementById('u-f').value='';ldDb()};
   };
   if(im){const r=new FileReader();r.onload=e=>go(e.target.result);r.readAsDataURL(im)}else go(null);
 }
 function ldDb(){db.transaction('m').objectStore('m').getAll().onsuccess=e=>{ml=e.target.result.reverse();rnd()}}
 function del(id){if(confirm('削除しますか？')){const tx=db.transaction('m','readwrite');tx.objectStore('m').delete(id);tx.oncomplete=ldDb}}
+function getFiltered(){
+  const q=document.getElementById('q').value.toLowerCase(),s=document.getElementById('srt').value;
+  let f=ml.filter(x=>(flt==='all'||x.tp===flt||(flt==='member'&&x.ac==='member')||(flt==='fav'&&x.fav))&&x.t.toLowerCase().includes(q));
+  if(s==='view')f.sort((a,b)=>b.v-a.v);
+  if(s==='like')f.sort((a,b)=>b.l-a.l);
+  return f;
+}
 function rnd(){
   const L=document.getElementById('list'),M=document.getElementById('m-list');L.innerHTML='';M.innerHTML='';
-  const f=ml.filter(x=>flt==='all'||x.tp===flt||(flt==='member'&&x.ac==='member'));
-  if(!f.length)L.innerHTML='<div style="color:var(--s);text-align:center;padding:30px">右上の「＋ 投稿」から追加できます</div>';
+  const f=getFiltered();
+  if(!f.length)L.innerHTML='<div style="color:var(--s);text-align:center;padding:30px">該当するコンテンツがありません</div>';
   f.forEach(x=>{
-    const d=document.createElement('div');d.className='card';d.onclick=()=>play(x.id);
-    d.innerHTML=`<div class="tw"><img src="${x.th}"><span class="tag">${x.ac==='member'?'👑限定 ':''}${x.tp==='music'?'🎵':'🎬'}</span></div><div style="padding:10px"><b>${x.t}</b><div style="font-size:12px;color:var(--s);margin-top:4px">${x.v}回再生 • 👍${x.l}</div></div>`;
+    const d=document.createElement('div');d.className='card';d.onclick=()=>{que=f.map(i=>i.id);play(x.id)};
+    d.innerHTML=`<div class="tw"><img src="${x.th}"><span class="tag">${x.fav?'⭐ ':''}${x.ac==='member'?'👑限定 ':''}${x.tp==='music'?'🎵':'🎬'}</span></div><div style="padding:10px"><b>${x.t}</b><div style="font-size:12px;color:var(--s);margin-top:4px">${x.v}回再生 • 👍${x.l}</div></div>`;
     L.appendChild(d);
   });
   ml.forEach(x=>{
@@ -239,21 +279,43 @@ function rnd(){
     M.appendChild(r);
   });
 }
+function playAll(shf){
+  let f=getFiltered().filter(x=>x.ac!=='member'||mem);
+  if(!f.length)return alert('再生できる作品がありません');
+  if(shf)f.sort(()=>Math.random()-.5);
+  que=f.map(x=>x.id);play(que[0]);
+}
+function nxtPl(){
+  if(!cur||!que.length)return;
+  const idx=que.indexOf(cur.id);
+  if(idx>=0&&idx<que.length-1)play(que[idx+1]);
+}
 function play(id){
   const x=ml.find(i=>i.id===id);if(!x)return;
-  if(x.ac==='member'&&!mem)return alert('メンバー限定です。右上の「👑 メンバー登録」を押してください');
+  if(x.ac==='member'&&!mem)return alert('メンバー限定です');
   cur=x;x.v++;db.transaction('m','readwrite').objectStore('m').put(x);
-  pl.src=URL.createObjectURL(x.b);pl.play();
+  pl.src=URL.createObjectURL(x.b);pl.playbackRate=spd;pl.play();
   document.getElementById('p-tit').textContent=x.t;document.getElementById('p-mt').textContent=x.v+'回再生';document.getElementById('p-lk').textContent=x.l;
+  document.getElementById('b-fav').textContent=x.fav?'⭐ 済':'☆ 登録';
   rCm();openM('m-pl');
   document.getElementById('mp-t').src=x.th;document.getElementById('mp-n').textContent=x.t;document.getElementById('mp-b').textContent='⏸';
   document.getElementById('mp').classList.add('active');rnd();
 }
+function chgSpd(){spd=spd===1?1.25:spd===1.25?1.5:spd===1.5?2:1;pl.playbackRate=spd;document.getElementById('b-spd').textContent=spd+'x'}
+function togFav(){if(!cur)return;cur.fav=cur.fav?0:1;document.getElementById('b-fav').textContent=cur.fav?'⭐ 済':'☆ 登録';db.transaction('m','readwrite').objectStore('m').put(cur);rnd()}
 function togPl(){if(pl.paused){pl.play();document.getElementById('mp-b').textContent='⏸'}else{pl.pause();document.getElementById('mp-b').textContent='▶'}}
 function clMp(){pl.pause();pl.src='';document.getElementById('mp').classList.remove('active')}
 function lk(){if(!cur)return;cur.l++;document.getElementById('p-lk').textContent=cur.l;db.transaction('m','readwrite').objectStore('m').put(cur);rnd()}
 function addCm(){const i=document.getElementById('v-ci');if(!i.value||!cur)return;cur.c.push(i.value);i.value='';db.transaction('m','readwrite').objectStore('m').put(cur);rCm()}
 function rCm(){document.getElementById('v-cm').innerHTML=cur.c.map(c=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid #222">💬 ${c}</div>`).join('')||'<div style="font-size:11px;color:#666">コメントなし</div>'}
+function setSlp(m){
+  clearTimeout(slpTm);closeM('m-slp');
+  const b=document.getElementById('b-slp');
+  if(!m){b.textContent='💤';return alert('スリープタイマーを解除しました')}
+  b.textContent='💤'+m+'m';
+  slpTm=setTimeout(()=>{pl.pause();spLive(1);document.getElementById('mp-b').textContent='▶';b.textContent='💤'},m*60000);
+  alert(m+'分後に自動停止します');
+}
 function togAuth(){
   if(unl){unl=0;document.getElementById('sc-box').style.display='none';document.getElementById('b-lock').textContent='🔒 ロック解除'}
   else{document.getElementById('au-i').value='';openM('m-au')}
@@ -268,7 +330,17 @@ async function stLive(m){
   try{
     stm=await navigator.mediaDevices.getUserMedia(m==='cam'?{video:{facingMode:fac},audio:true}:{video:false,audio:true});
     document.getElementById('lv').srcObject=stm;document.getElementById('ro').classList.toggle('active',m==='rad');
-    liv=1;document.getElementById('lb').textContent='● LIVE';
+    chunks=[];rec=new MediaRecorder(stm);
+    rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};
+    rec.onstop=()=>{
+      if(!chunks.length)return;
+      const blob=new Blob(chunks,{type:m==='cam'?'video/mp4':'audio/mp4'});
+      const tit=document.getElementById('i-tit').value||'ライブアーカイブ';
+      const tx=db.transaction('m','readwrite');
+      tx.objectStore('m').put({id:Date.now(),t:'[アーカイブ] '+tit,tp:m==='cam'?'video':'music',ac:'public',b:blob,th:dTh,v:0,l:0,c:[],fav:0});
+      tx.oncomplete=()=>{ldDb();alert('配信録画をホームのアーカイブに保存しました！')};
+    };
+    rec.start();liv=1;document.getElementById('lb').textContent='● REC LIVE';
     let v=18;document.getElementById('vc').textContent='👁 '+v;
     tm1=setInterval(()=>{v=Math.max(3,v+Math.floor(Math.random()*5)-2);document.getElementById('vc').textContent='👁 '+v},3000);
     tm2=setInterval(()=>{if(Math.random()>.4){apC(['ユイ','ケンタ','さくら'][Math.floor(Math.random()*3)],['初見です！','音質最高！','こんばんは〜'][Math.floor(Math.random()*3)],1);rx('❤️')}},4000);
@@ -276,6 +348,7 @@ async function stLive(m){
 }
 function swCam(){if(liv&&lmd==='cam'){fac=fac==='user'?'environment':'user';stLive('cam')}}
 function spLive(s){
+  if(rec&&rec.state!=='inactive'){if(s)chunks=[];rec.stop()}
   if(stm){stm.getTracks().forEach(t=>t.stop());stm=null}
   document.getElementById('lv').srcObject=null;document.getElementById('ro').classList.remove('active');
   liv=0;document.getElementById('lb').textContent='OFFLINE';document.getElementById('vc').textContent='👁 0';
