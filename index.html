@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>yourmail ライブ＆チャット</title>
-  <script src="https://unpkg.com"></script>
+  <script src="https://cloudflare.com"></script>
   <style>
     :root { --bg: #0f172a; --panel: #1e293b; --accent: #3b82f6; --live: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
@@ -90,6 +90,8 @@
     const chatInput = document.getElementById('chatInput');
 
     let peer = null, isStreamerMode = false, isLive = false, localStream = null, connections = [], hostConnection = null;
+    window.addEventListener('beforeunload', cleanupPeer);
+
     if (typeof Peer === 'undefined') {
       alert('通信プログラムの読み込みに失敗しました。ネット接続を確認してください。');
     } else {
@@ -156,7 +158,13 @@
       placeholderText.textContent = '「カメラ配信を開始」を押してください';
       peer = new Peer(STREAM_ID);
       peer.on('open', () => appendSystem('配信スタジオ（yourmail）を起動しました。'));
-      peer.on('error', () => appendSystem('エラー: すでに別の画面で yourmail が配信中です。'));
+      peer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          appendSystem('エラー: すでに別の画面で yourmail が配信中です。他のタブを閉じて10秒後に再読み込みしてください。');
+        } else {
+          appendSystem('通信エラーが発生しました: ' + err.type);
+        }
+      });
       peer.on('connection', (conn) => {
         connections.push(conn); updateViewerCount();
         conn.on('open', () => { if (isLive && localStream) peer.call(conn.peer, localStream); });
