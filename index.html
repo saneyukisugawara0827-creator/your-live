@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="yourmail Live" />
+<link id="appIcon" rel="apple-touch-icon" href="" />
 <title>yourmail Live</title>
 <style>
 :root{--bg:#0f0f0f;--panel:#1f1f1f;--chip:#272727;--red:#ff0000;--text:#f1f1f1;--sub:#aaaaaa;--border:#2c2c2c;}
@@ -24,12 +25,20 @@ header{background:var(--bg);padding:6px 12px;display:flex;justify-content:space-
 .badge-rt.live{background:var(--red);}
 .card-body{padding:8px 10px;display:flex;gap:8px;align-items:center;}
 .del-btn{margin-left:auto;background:#333;color:#ccc;border:none;border-radius:6px;padding:4px 8px;font-size:0.7rem;}
-.player-wrap{background:#000;position:relative;width:100%;height:22vh;min-height:125px;max-height:185px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+.player-wrap{background:#000;position:relative;width:100%;height:23vh;min-height:130px;max-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
 video{width:100%;height:100%;object-fit:cover;}
-.live-pill{position:absolute;top:6px;left:6px;background:rgba(204,0,0,0.9);color:#fff;font-size:0.65rem;font-weight:bold;padding:2px 6px;border-radius:4px;display:none;}
+.live-pill{position:absolute;top:6px;left:6px;background:rgba(204,0,0,0.9);color:#fff;font-size:0.65rem;font-weight:bold;padding:2px 6px;border-radius:4px;display:none;z-index:3;}
 .live-pill.on{display:block;}
-.viewer-pill{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.65);color:#fff;font-size:0.66rem;padding:2px 6px;border-radius:4px;}
-.overlay{position:absolute;inset:0;background:rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;font-size:0.8rem;color:var(--sub);}
+.viewer-pill{position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.65);color:#fff;font-size:0.66rem;padding:2px 6px;border-radius:4px;z-index:3;}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;font-size:0.8rem;color:var(--sub);z-index:2;}
+.music-stage{position:absolute;inset:0;background:radial-gradient(circle at center,#3b1d5e,#0f0f14);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:26px;z-index:1;pointer-events:none;}
+.music-disc{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#ff0055,#ff7700);display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 0 18px rgba(255,0,85,0.5);background-size:cover;background-position:center;}
+.eq-bars{display:flex;gap:3px;height:14px;align-items:flex-end;}
+.eq-bars span{width:3px;background:#38bdf8;border-radius:2px;animation:eq 0.7s infinite alternate;}
+.eq-bars span:nth-child(2){animation-delay:0.2s;}
+.eq-bars span:nth-child(3){animation-delay:0.4s;}
+.eq-bars span:nth-child(4){animation-delay:0.1s;}
+@keyframes eq{0%{height:4px;}100%{height:14px;}}
 .video-info{padding:6px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
 .stream-title{font-size:0.86rem;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .title-edit{display:none;gap:5px;margin-bottom:4px;}
@@ -39,7 +48,7 @@ video{width:100%;height:100%;object-fit:cover;}
 .chip-btn{background:var(--chip);color:var(--text);border:none;padding:4px 9px;border-radius:99px;font-size:0.72rem;font-weight:600;cursor:pointer;flex-shrink:0;}
 .chip-btn.subbed{background:#fff;color:#0f0f0f;}
 .studio-bar{display:none;padding:5px 12px;background:#181818;border-bottom:1px solid var(--border);gap:6px;flex-shrink:0;}
-.studio-bar button{flex:1;padding:5px;border-radius:6px;border:none;font-weight:700;font-size:0.75rem;color:#fff;background:var(--chip);}
+.studio-bar button,.studio-bar label{flex:1;padding:5px;border-radius:6px;border:none;font-weight:700;font-size:0.73rem;color:#fff;background:var(--chip);text-align:center;cursor:pointer;}
 .studio-bar button.start{background:var(--red);}
 .chat-list{flex:1;overflow-y:auto;padding:6px 12px;display:flex;flex-direction:column;gap:5px;min-height:0;}
 .chat-item{font-size:0.8rem;display:flex;gap:6px;align-items:flex-start;line-height:1.3;}
@@ -71,6 +80,11 @@ video{width:100%;height:100%;object-fit:cover;}
 <div id="liveScreen" class="view-screen">
 <div class="player-wrap">
 <video id="videoPlayer" autoplay playsinline webkit-playsinline></video>
+<div id="musicStage" class="music-stage">
+<div id="musicDisc" class="music-disc">🎵</div>
+<div id="musicTrackName" style="font-size:0.78rem;font-weight:700;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Now Playing</div>
+<div class="eq-bars"><span></span><span></span><span></span><span></span></div>
+</div>
 <div id="livePill" class="live-pill">● LIVE</div>
 <div id="viewerPill" class="viewer-pill">0人が視聴中</div>
 <div id="overlay" class="overlay">
@@ -113,9 +127,11 @@ video{width:100%;height:100%;object-fit:cover;}
 </div>
 <div id="studioBar" class="studio-bar">
 <button id="startBtn" class="start">配信開始</button>
+<label style="background:#2563eb;">🎵 BGM流す<input type="file" id="bgmPicker" accept="audio/*" style="display:none;" /></label>
 <button id="flipBtn" style="display:none;">カメラ切替</button>
 <button id="stopBtn" style="display:none;">配信終了</button>
 </div>
+<audio id="bgmPlayer" loop></audio>
 <div id="chatList" class="chat-list"></div>
 <div id="scBar" class="sc-bar">
 <button class="sc-tier" data-amt="200" data-col="#38bdf8" style="background:#38bdf8;">¥200</button>
@@ -162,6 +178,16 @@ let AVA_IMG=localStorage.getItem('yt_ava')||'';
 let currentTitle=localStorage.getItem('yt_title')||`【公式】${OWNER} ライブ＆ミュージック配信`;
 let peer=null,isOwner=false,isLive=false,stream=null,conns=[],hostConn=null,likes=0,subbed=false,facing='user',selectedSC=null;
 
+function buildAppIcon(){
+if(AVA_IMG){$('appIcon').href=AVA_IMG;return;}
+const c=document.createElement('canvas');c.width=180;c.height=180;
+const x=c.getContext('2d');
+x.fillStyle='#0f0f0f';x.fillRect(0,0,180,180);
+x.fillStyle='#ff0000';x.beginPath();x.roundRect(24,42,132,96,24);x.fill();
+x.fillStyle='#ffffff';x.beginPath();x.moveTo(76,68);x.lineTo(116,90);x.lineTo(76,112);x.closePath();x.fill();
+$('appIcon').href=c.toDataURL('image/png');
+}
+
 function styleAva(el,img,letter){
 if(img){el.style.backgroundImage=`url(${img})`;el.textContent='';}
 else{el.style.backgroundImage='';el.textContent=letter;}
@@ -169,6 +195,9 @@ else{el.style.backgroundImage='';el.textContent=letter;}
 
 function applyChannel(){
 $('headerBrand').textContent=OWNER+' Live';
+document.title=OWNER+' Live';
+const metaTitle=document.querySelector('meta[name="apple-mobile-web-app-title"]');
+if(metaTitle)metaTitle.content=OWNER+' Live';
 $('chNameText').textContent=OWNER;
 $('subCountText').textContent='登録者 '+SUB_TEXT+(subbed?' (+1)':'');
 $('titleDisplay').textContent=currentTitle;
@@ -179,6 +208,8 @@ $('chSubIn').value=SUB_TEXT;
 $('pwIn').value=STUDIO_PASS;
 document.querySelectorAll('.ch-ava').forEach(el=>styleAva(el,AVA_IMG,OWNER.charAt(0).toUpperCase()));
 document.querySelectorAll('.ch-label').forEach(el=>el.textContent=OWNER);
+styleAva($('musicDisc'),AVA_IMG,'🎵');
+buildAppIcon();
 }
 applyChannel();
 
@@ -193,6 +224,7 @@ function resetPeer(){
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
 if(hostConn){hostConn.close();hostConn=null;}
 const v=$('videoPlayer');v.pause();v.removeAttribute('src');v.srcObject=null;v.controls=false;
+$('musicStage').style.display='none';
 conns=[];isLive=false;$('overlay').style.display='flex';$('unmuteBtn').style.display='none';$('livePill').classList.remove('on');
 if(peer){peer.destroy();peer=null;}
 }
@@ -207,6 +239,7 @@ peer.on('call',call=>{
 call.answer();
 call.on('stream',remote=>{
 const v=$('videoPlayer');v.removeAttribute('src');v.controls=false;v.srcObject=remote;v.muted=true;v.play().catch(()=>{});
+$('musicStage').style.display='none';
 $('livePill').classList.add('on');$('overlay').style.display='flex';
 $('overlayText').textContent='';$('unmuteBtn').style.display='inline-flex';$('reconnBtn').style.display='none';
 });
@@ -255,17 +288,24 @@ function broadcastMeta(){
 $('viewerPill').textContent=conns.length+'人が視聴中';
 conns.forEach(c=>{if(c.open)c.send({type:'meta',title:currentTitle,likes,viewers:conns.length,owner:OWNER,sub:SUB_TEXT,ava:AVA_IMG});});
 }
+$('bgmPicker').onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+const bgm=$('bgmPlayer');
+bgm.src=URL.createObjectURL(f);bgm.volume=0.45;bgm.play().catch(()=>{});
+const track=f.name.replace(/\.[^/.]+$/,'');
+addSys(`🎵 BGM「${track}」の再生を開始しました`);
+};
 $('avaPicker').onchange=e=>{
 const f=e.target.files[0];if(!f)return;
 const img=new Image();
 img.onload=()=>{
-const c=document.createElement('canvas');c.width=120;c.height=120;
+const c=document.createElement('canvas');c.width=180;c.height=180;
 const ctx=c.getContext('2d'),s=Math.min(img.width,img.height);
-ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,120,120);
-AVA_IMG=c.toDataURL('image/jpeg',0.82);
+ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,180,180);
+AVA_IMG=c.toDataURL('image/png');
 localStorage.setItem('yt_ava',AVA_IMG);
 applyChannel();broadcastMeta();
-addSys('チャンネルアイコンを更新しました');
+addSys('チャンネルアイコンとアプリアイコンを更新しました');
 };
 img.src=URL.createObjectURL(f);e.target.value='';
 };
@@ -273,6 +313,7 @@ async function goLive(){
 try{
 stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
 const v=$('videoPlayer');v.removeAttribute('src');v.controls=false;v.srcObject=stream;v.muted=true;await v.play();
+$('musicStage').style.display='none';
 $('overlay').style.display='none';$('livePill').classList.add('on');isLive=true;
 $('startBtn').style.display='none';$('flipBtn').style.display='block';$('stopBtn').style.display='block';
 addSys('ライブ配信を開始しました！');
@@ -282,6 +323,7 @@ conns.forEach(c=>{if(c.open)peer.call(c.peer,stream);});
 $('flipBtn').onclick=async()=>{facing=facing==='user'?'environment':'user';if(stream)stream.getTracks().forEach(t=>t.stop());await goLive();};
 $('stopBtn').onclick=()=>{
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+$('bgmPlayer').pause();
 $('videoPlayer').srcObject=null;$('overlay').style.display='flex';$('overlayText').textContent='配信を終了しました';
 $('livePill').classList.remove('on');isLive=false;
 $('startBtn').style.display='block';$('flipBtn').style.display='none';$('stopBtn').style.display='none';
@@ -353,14 +395,15 @@ $('msgIn').value='';
 $('navHome').onclick=()=>{$('liveScreen').style.display='none';$('homeScreen').style.display='flex';$('navHome').classList.add('active');$('navLive').classList.remove('active');};
 $('navLive').onclick=()=>{
 $('homeScreen').style.display='none';$('liveScreen').style.display='flex';$('navLive').classList.add('active');$('navHome').classList.remove('active');
-const v=$('videoPlayer');if(v.hasAttribute('src')){v.pause();v.removeAttribute('src');v.controls=false;$('titleDisplay').textContent=currentTitle;$('overlay').style.display='flex';$('overlayText').textContent=isOwner?'「配信開始」を押すとライブが始まります':OWNER+' の配信を待機しています...';$('reconnBtn').style.display=isOwner?'none':'inline-flex';}
+const v=$('videoPlayer');if(v.hasAttribute('src')){v.pause();v.removeAttribute('src');v.controls=false;$('musicStage').style.display='none';$('titleDisplay').textContent=currentTitle;$('overlay').style.display='flex';$('overlayText').textContent=isOwner?'「配信開始」を押すとライブが始まります':OWNER+' の配信を待機しています...';$('reconnBtn').style.display=isOwner?'none':'inline-flex';}
 };
 $('openLiveCard').onclick=()=>$('navLive').click();
 function playLocal(title,icon,blob,isAudio){
 $('navLive').click();$('titleDisplay').textContent=title;
 const v=$('videoPlayer');v.srcObject=null;v.src=URL.createObjectURL(blob);v.muted=false;v.controls=true;v.play().catch(()=>{});
-$('overlay').style.display=isAudio?'flex':'none';$('overlayText').textContent=`${icon} 「${title}」を再生中`;
-$('unmuteBtn').style.display='none';$('reconnBtn').style.display='none';
+$('overlay').style.display='none';$('unmuteBtn').style.display='none';$('reconnBtn').style.display='none';
+$('musicStage').style.display=isAudio?'flex':'none';
+$('musicTrackName').textContent=title;
 }
 let db=null;
 const req=indexedDB.open('yourmail_media',1);
