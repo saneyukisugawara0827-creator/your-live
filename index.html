@@ -24,7 +24,7 @@ header{background:var(--bg);padding:6px 12px;display:flex;justify-content:space-
 .badge-rt.live{background:var(--red);}
 .card-body{padding:8px 10px;display:flex;gap:8px;align-items:center;}
 .del-btn{margin-left:auto;background:#333;color:#ccc;border:none;border-radius:6px;padding:4px 8px;font-size:0.7rem;}
-.player-wrap{background:#000;position:relative;width:100%;height:23vh;min-height:130px;max-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
+.player-wrap{background:#000;position:relative;width:100%;height:22vh;min-height:125px;max-height:185px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
 video{width:100%;height:100%;object-fit:cover;}
 .live-pill{position:absolute;top:6px;left:6px;background:rgba(204,0,0,0.9);color:#fff;font-size:0.65rem;font-weight:bold;padding:2px 6px;border-radius:4px;display:none;}
 .live-pill.on{display:block;}
@@ -32,10 +32,10 @@ video{width:100%;height:100%;object-fit:cover;}
 .overlay{position:absolute;inset:0;background:rgba(0,0,0,0.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;font-size:0.8rem;color:var(--sub);}
 .video-info{padding:6px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
 .stream-title{font-size:0.86rem;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.title-edit{display:none;gap:5px;margin-bottom:5px;}
-.title-edit input{flex:1;background:var(--panel);border:1px solid #444;color:#fff;padding:4px 7px;border-radius:6px;font-size:12px;min-width:0;}
+.title-edit{display:none;gap:5px;margin-bottom:4px;}
+.title-edit input[type="text"]{flex:1;background:var(--panel);border:1px solid #444;color:#fff;padding:4px 7px;border-radius:6px;font-size:12px;min-width:0;}
 .channel-row{display:flex;align-items:center;justify-content:space-between;}
-.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ff0000,#ff6b00);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.78rem;color:#fff;flex-shrink:0;}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#ff0000,#ff6b00);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.78rem;color:#fff;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;}
 .chip-btn{background:var(--chip);color:var(--text);border:none;padding:4px 9px;border-radius:99px;font-size:0.72rem;font-weight:600;cursor:pointer;flex-shrink:0;}
 .chip-btn.subbed{background:#fff;color:#0f0f0f;}
 .studio-bar{display:none;padding:5px 12px;background:#181818;border-bottom:1px solid var(--border);gap:6px;flex-shrink:0;}
@@ -43,7 +43,7 @@ video{width:100%;height:100%;object-fit:cover;}
 .studio-bar button.start{background:var(--red);}
 .chat-list{flex:1;overflow-y:auto;padding:6px 12px;display:flex;flex-direction:column;gap:5px;min-height:0;}
 .chat-item{font-size:0.8rem;display:flex;gap:6px;align-items:flex-start;line-height:1.3;}
-.chat-dot{width:18px;height:18px;border-radius:50%;color:#fff;font-size:0.62rem;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chat-dot{width:18px;height:18px;border-radius:50%;color:#fff;font-size:0.62rem;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;background-size:cover;background-position:center;}
 .chat-author{color:var(--sub);font-weight:600;font-size:0.72rem;margin-right:4px;}
 .chat-author.owner{background:#ffd600;color:#000;padding:0 5px;border-radius:99px;}
 .sc-card{border-radius:8px;padding:6px 10px;color:#000;font-weight:700;font-size:0.8rem;}
@@ -88,9 +88,14 @@ video{width:100%;height:100%;object-fit:cover;}
 <button id="setTitleBtn" class="chip-btn">変更</button>
 </div>
 <div id="chEditBox" class="title-edit">
+<label class="chip-btn" style="background:#333;">🖼 アイコン<input type="file" id="avaPicker" accept="image/*" style="display:none;" /></label>
 <input type="text" id="chNameIn" placeholder="チャンネル名" />
-<input type="text" id="chSubIn" placeholder="登録者数(例: 1.2万人)" />
+<input type="text" id="chSubIn" placeholder="登録者数" />
 <button id="setChBtn" class="chip-btn" style="background:var(--red);color:#fff;">保存</button>
+</div>
+<div id="pwEditBox" class="title-edit">
+<input type="text" id="pwIn" placeholder="新しい合言葉 (初期: 000-000-00)" />
+<button id="setPwBtn" class="chip-btn">合言葉変更</button>
 </div>
 <div class="channel-row">
 <div style="display:flex;align-items:center;gap:7px;">
@@ -148,12 +153,19 @@ video{width:100%;height:100%;object-fit:cover;}
 <button id="navHome" class="nav-btn"><span>🏠</span>ホーム</button>
 </nav>
 <script>
-const STREAM_ID='yourmail-live',STUDIO_PASS='000-000-00';
+const STREAM_ID='yourmail-live';
 const $=id=>document.getElementById(id);
+let STUDIO_PASS=localStorage.getItem('yt_pass')||'000-000-00';
 let OWNER=localStorage.getItem('yt_ch')||'yourmail';
 let SUB_TEXT=localStorage.getItem('yt_sub')||'1.2万人';
+let AVA_IMG=localStorage.getItem('yt_ava')||'';
 let currentTitle=localStorage.getItem('yt_title')||`【公式】${OWNER} ライブ＆ミュージック配信`;
 let peer=null,isOwner=false,isLive=false,stream=null,conns=[],hostConn=null,likes=0,subbed=false,facing='user',selectedSC=null;
+
+function styleAva(el,img,letter){
+if(img){el.style.backgroundImage=`url(${img})`;el.textContent='';}
+else{el.style.backgroundImage='';el.textContent=letter;}
+}
 
 function applyChannel(){
 $('headerBrand').textContent=OWNER+' Live';
@@ -164,7 +176,8 @@ $('titleInput').value=currentTitle;
 $('homeLiveTitle').textContent=currentTitle;
 $('chNameIn').value=OWNER;
 $('chSubIn').value=SUB_TEXT;
-document.querySelectorAll('.ch-ava').forEach(el=>el.textContent=OWNER.charAt(0).toUpperCase());
+$('pwIn').value=STUDIO_PASS;
+document.querySelectorAll('.ch-ava').forEach(el=>styleAva(el,AVA_IMG,OWNER.charAt(0).toUpperCase()));
 document.querySelectorAll('.ch-label').forEach(el=>el.textContent=OWNER);
 }
 applyChannel();
@@ -187,7 +200,7 @@ if(peer){peer.destroy();peer=null;}
 function startViewer(){
 resetPeer();isOwner=false;
 $('modeBtn').textContent='🔒 配信スタジオ';$('studioBar').style.display='none';
-$('titleEditBox').style.display='none';$('chEditBox').style.display='none';$('userIn').style.display='block';
+$('titleEditBox').style.display='none';$('chEditBox').style.display='none';$('pwEditBox').style.display='none';$('userIn').style.display='block';
 $('reconnBtn').style.display='inline-flex';$('overlayText').textContent=OWNER+' の配信を待機しています...';
 peer=new Peer();peer.on('open',connectHost);
 peer.on('call',call=>{
@@ -209,7 +222,7 @@ hostConn.on('open',()=>addSys('チャットに接続しました'));
 hostConn.on('data',d=>{
 if(d.type==='chat')addChat(d.user,d.text,d.owner);
 if(d.type==='sc')addSC(d.user,d.text,d.amt,d.col);
-if(d.type==='meta'){currentTitle=d.title;likes=d.likes;if(d.owner)OWNER=d.owner;if(d.sub)SUB_TEXT=d.sub;applyChannel();$('likeCount').textContent=likes;$('viewerPill').textContent=d.viewers+'人が視聴中';}
+if(d.type==='meta'){currentTitle=d.title;likes=d.likes;if(d.owner)OWNER=d.owner;if(d.sub)SUB_TEXT=d.sub;if(d.ava!==undefined)AVA_IMG=d.ava;applyChannel();$('likeCount').textContent=likes;$('viewerPill').textContent=d.viewers+'人が視聴中';}
 if(d.type==='like'){likes=d.likes;$('likeCount').textContent=likes;spawnHeart();}
 if(d.type==='end'){$('livePill').classList.remove('on');$('overlay').style.display='flex';$('overlayText').textContent='配信は終了しました';$('reconnBtn').style.display='inline-flex';}
 });
@@ -221,14 +234,14 @@ $('reconnBtn').onclick=connectHost;
 function startStudio(){
 resetPeer();isOwner=true;
 $('modeBtn').textContent='視聴画面へ';$('studioBar').style.display='flex';
-$('titleEditBox').style.display='flex';$('chEditBox').style.display='flex';$('userIn').style.display='none';
+$('titleEditBox').style.display='flex';$('chEditBox').style.display='flex';$('pwEditBox').style.display='flex';$('userIn').style.display='none';
 $('reconnBtn').style.display='none';$('overlayText').textContent='「配信開始」を押すとライブが始まります';
 peer=new Peer(STREAM_ID);
 peer.on('open',()=>addSys(`配信スタジオ（${OWNER}）を起動しました`));
 peer.on('error',()=>addSys('エラー: 別のタブで開いている場合は閉じて再読み込みしてください'));
 peer.on('connection',c=>{
 conns.push(c);broadcastMeta();
-c.on('open',()=>{c.send({type:'meta',title:currentTitle,likes,viewers:conns.length,owner:OWNER,sub:SUB_TEXT});if(isLive&&stream)peer.call(c.peer,stream);});
+c.on('open',()=>{c.send({type:'meta',title:currentTitle,likes,viewers:conns.length,owner:OWNER,sub:SUB_TEXT,ava:AVA_IMG});if(isLive&&stream)peer.call(c.peer,stream);});
 c.on('data',d=>{
 if(d.type==='chat'){addChat(d.user,d.text,false);conns.forEach(x=>{if(x.peer!==c.peer&&x.open)x.send(d);});}
 if(d.type==='sc'){addSC(d.user,d.text,d.amt,d.col);conns.forEach(x=>{if(x.peer!==c.peer&&x.open)x.send(d);});}
@@ -240,8 +253,22 @@ c.on('close',()=>{conns=conns.filter(x=>x.peer!==c.peer);broadcastMeta();});
 
 function broadcastMeta(){
 $('viewerPill').textContent=conns.length+'人が視聴中';
-conns.forEach(c=>{if(c.open)c.send({type:'meta',title:currentTitle,likes,viewers:conns.length,owner:OWNER,sub:SUB_TEXT});});
+conns.forEach(c=>{if(c.open)c.send({type:'meta',title:currentTitle,likes,viewers:conns.length,owner:OWNER,sub:SUB_TEXT,ava:AVA_IMG});});
 }
+$('avaPicker').onchange=e=>{
+const f=e.target.files[0];if(!f)return;
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement('canvas');c.width=120;c.height=120;
+const ctx=c.getContext('2d'),s=Math.min(img.width,img.height);
+ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,120,120);
+AVA_IMG=c.toDataURL('image/jpeg',0.82);
+localStorage.setItem('yt_ava',AVA_IMG);
+applyChannel();broadcastMeta();
+addSys('チャンネルアイコンを更新しました');
+};
+img.src=URL.createObjectURL(f);e.target.value='';
+};
 async function goLive(){
 try{
 stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
@@ -264,7 +291,7 @@ addSys('配信を終了しました');
 $('startBtn').onclick=goLive;
 $('modeBtn').onclick=()=>{
 if(isOwner){startViewer();return;}
-const pw=prompt('配信スタジオの合言葉を入力してください（初期: 000-000-00）');
+const pw=prompt('配信スタジオの合言葉を入力してください');
 if(pw===STUDIO_PASS)startStudio();
 else if(pw!==null)alert('合言葉が違います');
 };
@@ -276,6 +303,11 @@ localStorage.setItem('yt_ch',OWNER);
 localStorage.setItem('yt_sub',SUB_TEXT);
 applyChannel();broadcastMeta();
 addSys(`チャンネル設定を「${OWNER}（登録者 ${SUB_TEXT}）」に保存しました`);
+};
+$('setPwBtn').onclick=()=>{
+const next=$('pwIn').value.trim();if(!next)return;
+STUDIO_PASS=next;localStorage.setItem('yt_pass',STUDIO_PASS);
+addSys(`配信スタジオの合言葉を「${STUDIO_PASS}」に変更しました`);
 };
 $('likeBtn').onclick=()=>{
 spawnHeart();
@@ -289,7 +321,13 @@ document.querySelectorAll('.sc-tier').forEach(btn=>{
 btn.onclick=()=>{selectedSC={amt:btn.dataset.amt,col:btn.dataset.col};$('msgIn').placeholder=`¥${selectedSC.amt} スパチャ...`;$('msgIn').focus();};
 });
 function spawnHeart(){const h=document.createElement('div');h.className='heart';h.textContent='❤️';h.style.right=(16+Math.random()*40)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1400);}
-function addChat(user,text,owner){const row=document.createElement('div');row.className='chat-item';row.innerHTML=`<div class="chat-dot" style="background:${owner?'#ff0000':'#3b82f6'}">${esc(user.charAt(0).toUpperCase())}</div><div><span class="chat-author ${owner?'owner':''}">${esc(user)}</span><span>${esc(text)}</span></div>`;$('chatList').appendChild(row);$('chatList').scrollTop=$('chatList').scrollHeight;}
+function addChat(user,text,owner){
+const row=document.createElement('div');row.className='chat-item';
+const dot=document.createElement('div');dot.className='chat-dot';dot.style.background=owner?'#ff0000':'#3b82f6';
+styleAva(dot,owner?AVA_IMG:'',user.charAt(0).toUpperCase());
+const body=document.createElement('div');body.innerHTML=`<span class="chat-author ${owner?'owner':''}">${esc(user)}</span><span>${esc(text)}</span>`;
+row.append(dot,body);$('chatList').appendChild(row);$('chatList').scrollTop=$('chatList').scrollHeight;
+}
 function addSC(user,text,amt,col){const d=document.createElement('div');d.className='sc-card';d.style.background=col;d.innerHTML=`<div class="sc-head"><span>${esc(user)}</span><span>¥${Number(amt).toLocaleString()}</span></div><div>${esc(text)}</div>`;$('chatList').appendChild(d);$('chatList').scrollTop=$('chatList').scrollHeight;}
 function addSys(t){const d=document.createElement('div');d.className='chat-sys';d.textContent=t;$('chatList').appendChild(d);$('chatList').scrollTop=$('chatList').scrollHeight;}
 function esc(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -331,7 +369,8 @@ req.onsuccess=e=>{db=e.target.result;loadSaved();};
 function renderItem(item){
 const isAudio=item.type.startsWith('audio/'),icon=isAudio?'🎵':'🎬';
 const card=document.createElement('div');card.className='card';
-card.innerHTML=`<div class="thumb">${icon}<span class="badge-rt">${isAudio?'AUDIO':'VIDEO'}</span></div><div class="card-body"><div class="avatar ch-ava">${OWNER.charAt(0).toUpperCase()}</div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.name)}</div><div style="font-size:0.7rem;color:var(--sub);"><span class="ch-label">${esc(OWNER)}</span> • 端末に保存済み</div></div><button class="del-btn">削除</button></div>`;
+card.innerHTML=`<div class="thumb">${icon}<span class="badge-rt">${isAudio?'AUDIO':'VIDEO'}</span></div><div class="card-body"><div class="avatar ch-ava"></div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.name)}</div><div style="font-size:0.7rem;color:var(--sub);"><span class="ch-label">${esc(OWNER)}</span> • 端末に保存済み</div></div><button class="del-btn">削除</button></div>`;
+styleAva(card.querySelector('.ch-ava'),AVA_IMG,OWNER.charAt(0).toUpperCase());
 card.querySelector('.del-btn').onclick=ev=>{ev.stopPropagation();db.transaction('files','readwrite').objectStore('files').delete(item.id).onsuccess=()=>card.remove();};
 card.onclick=()=>playLocal(item.name,icon,item.blob,isAudio);
 $('archiveList').prepend(card);
