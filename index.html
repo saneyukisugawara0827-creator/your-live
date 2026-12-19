@@ -56,10 +56,11 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
 <body>
 <header>
   <div class="logo"><img src="logo.png.JPG" style="width:28px;height:28px;border-radius:6px;object-fit:cover"><span id="h-name">yourmail Live</span></div>
-  <div style="display:flex;gap:5px">
+  <div style="display:flex;align-items:center;gap:5px">
     <button class="bi" id="b-slp" onclick="openM('m-slp')">💤</button>
     <button class="bi" id="b-mem" onclick="togMem()">👑 登録</button>
     <button class="bi" onclick="openM('m-up')">＋ 投稿</button>
+    <img id="h-uav" src="logo.png.JPG" onclick="openAcc()" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #2979ff;cursor:pointer">
   </div>
 </header>
 <main>
@@ -214,6 +215,20 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
   <div class="fr"><input type="password" id="au-i" placeholder="000-000-00"></div>
   <div style="display:flex;gap:8px"><button class="bd" style="flex:1" onclick="closeM('m-au')">戻る</button><button class="br" style="flex:1" onclick="chkAu()">解除</button></div>
 </div></div>
+<div class="md" id="m-acc"><div class="mc">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>🔵 Your アカウント</b><button class="bi" onclick="closeM('m-acc')">✕</button></div>
+  <div id="acc-cur" style="text-align:center;background:var(--c2);padding:12px;border-radius:12px;margin-bottom:10px"></div>
+  <div style="font-size:12px;color:var(--s);margin-bottom:6px">アカウント切り替え・ログイン</div>
+  <div id="acc-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+  <div style="border-top:1px solid #333;padding-top:10px">
+    <b style="font-size:13px;display:block;margin-bottom:6px">＋ 新規 Your アカウント作成</b>
+    <div class="fr"><input id="na-n" placeholder="ニックネーム（例：たろう）"></div>
+    <div class="fr"><input id="na-id" placeholder="希望のID（例：taro → taro@your.jp）"></div>
+    <div class="fr"><input type="password" id="na-pw" placeholder="パスワード（PIN）"></div>
+    <div class="fr"><label>アイコン画像（任意）</label><input type="file" id="na-av" accept="image/*"></div>
+    <button style="background:#2979ff;color:#fff;padding:10px;width:100%" onclick="addAcc()">アカウントを作成してログイン</button>
+  </div>
+</div></div>
 <div class="sl" id="sl" onclick="this.classList.remove('active')"><div style="font-size:36px">🔒</div><div>画面ロック中（タップで解除）</div></div>
 <nav>
   <button class="ni active" onclick="swTab('home',this)"><span>🏠</span>ホーム</button>
@@ -224,10 +239,12 @@ nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border
 </nav>
 <script>
 let db,ml=[],flt='all',cur=null,mem=0,unl=0,stm=null,rec=null,chunks=[],fac='user',lmd='cam',liv=0,tm1,tm2,slpTm=null,scs={},que=[],spd=1;
+let accs=JSON.parse(localStorage.getItem('y_accs')||'[{"name":"ゲスト","id":"guest@your.jp","pw":"0000","av":"logo.png.JPG","log":"初回起動"}]'),curAcc=Number(localStorage.getItem('y_cacc')||0);
 const dTh="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23222'/><text x='80' y='52' font-size='24' fill='%23ff0033' text-anchor='middle'>▶</text></svg>";
 const dAv="logo.png.JPG";
 const pl=document.getElementById('pl');
-function init(){ldSet();const r=indexedDB.open('yl_db',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('m',{keyPath:'id'});r.onsuccess=e=>{db=e.target.result;ldDb()};rndComm()}
+function curUser(){return accs[curAcc]||accs[0]}
+function init(){ldSet();updAccUI();const r=indexedDB.open('yl_db',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('m',{keyPath:'id'});r.onsuccess=e=>{db=e.target.result;ldDb()};rndComm()}
 function setCol(c){localStorage.setItem('yc',c);document.documentElement.style.setProperty('--r',c)}
 function ldSet(){
   const c0=localStorage.getItem('yc')||'#ff0033';document.documentElement.style.setProperty('--r',c0);
@@ -242,6 +259,28 @@ function saveSet(){
   localStorage.setItem('yp',document.getElementById('s-pw').value||'000-000-00');
   const f=document.getElementById('s-av').files[0];
   if(f){const r=new FileReader();r.onload=e=>{localStorage.setItem('ya',e.target.result);ldSet();alert('保存しました')};r.readAsDataURL(f)}else{ldSet();alert('保存しました')}
+}
+function updAccUI(){
+  const u=curUser();document.getElementById('h-uav').src=u.av||dAv;
+  document.getElementById('acc-cur').innerHTML=`<img src="${u.av||dAv}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #2979ff"><div style="font-weight:700;margin-top:4px">${u.name}</div><div style="font-size:12px;color:#60a5fa">${u.id}</div><div style="font-size:10px;color:var(--s);margin-top:4px">最終ログイン: ${u.log}</div>`;
+  document.getElementById('acc-list').innerHTML=accs.map((a,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#141414;padding:8px;border-radius:8px"><div><b style="font-size:13px">${a.name}</b><div style="font-size:11px;color:var(--s)">${a.id}</div></div>${i===curAcc?'<span style="font-size:11px;color:#60a5fa">ログイン中</span>':`<button class="bi" onclick="swAcc(${i})">切替</button>`}</div>`).join('');
+}
+function openAcc(){updAccUI();openM('m-acc')}
+function swAcc(i){
+  const p=prompt(accs[i].name+' のパスワードを入力:');
+  if(p===accs[i].pw){curAcc=i;accs[i].log=new Date().toLocaleString();localStorage.setItem('y_cacc',i);localStorage.setItem('y_accs',JSON.stringify(accs));updAccUI();alert('切り替えました')}else if(p!==null)alert('パスワードが違います');
+}
+function addAcc(){
+  const name=document.getElementById('na-n').value.trim(),rawId=document.getElementById('na-id').value.trim(),pw=document.getElementById('na-pw').value||'0000',f=document.getElementById('na-av').files[0];
+  if(!name||!rawId)return alert('名前とIDを入力してください');
+  const id=rawId.includes('@')?rawId:rawId+'@your.jp';
+  const finish=(av)=>{
+    accs.push({name,id,pw,av:av||dAv,log:new Date().toLocaleString()});
+    curAcc=accs.length-1;localStorage.setItem('y_accs',JSON.stringify(accs));localStorage.setItem('y_cacc',curAcc);
+    document.getElementById('na-n').value='';document.getElementById('na-id').value='';document.getElementById('na-pw').value='';
+    updAccUI();alert(id+' を作成しました！');
+  };
+  if(f){const r=new FileReader();r.onload=e=>finish(e.target.result);r.readAsDataURL(f)}else finish(null);
 }
 function swTab(t,el){
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
@@ -326,7 +365,7 @@ function togFav(){if(!cur)return;cur.fav=cur.fav?0:1;document.getElementById('b-
 function togPl(){if(pl.paused){pl.play();document.getElementById('mp-b').textContent='⏸'}else{pl.pause();document.getElementById('mp-b').textContent='▶'}}
 function clMp(){pl.pause();pl.src='';document.getElementById('mp').classList.remove('active')}
 function lk(){if(!cur)return;cur.l++;document.getElementById('p-lk').textContent=cur.l;db.transaction('m','readwrite').objectStore('m').put(cur);rnd();rndStats()}
-function addCm(){const i=document.getElementById('v-ci');if(!i.value||!cur)return;cur.c.push(i.value);i.value='';db.transaction('m','readwrite').objectStore('m').put(cur);rCm()}
+function addCm(){const i=document.getElementById('v-ci');if(!i.value||!cur)return;cur.c.push(curUser().name+': '+i.value);i.value='';db.transaction('m','readwrite').objectStore('m').put(cur);rCm()}
 function rCm(){document.getElementById('v-cm').innerHTML=cur.c.map(c=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid #222">💬 ${c}</div>`).join('')||'<div style="font-size:11px;color:#666">コメントなし</div>'}
 function setSlp(m){
   clearTimeout(slpTm);closeM('m-slp');const b=document.getElementById('b-slp');
@@ -357,10 +396,10 @@ function spLive(s){
   document.getElementById('lv').srcObject=null;document.getElementById('ro').classList.remove('active');liv=0;document.getElementById('lb').textContent='OFFLINE';document.getElementById('vc').textContent='👁 0';
   clearInterval(tm1);clearInterval(tm2);if(!s)apC('システム','配信終了');
 }
-function sChat(){const i=document.getElementById('ci');if(!i.value)return;apC('あなた',i.value,mem);i.value=''}
+function sChat(){const i=document.getElementById('ci');if(!i.value)return;apC(curUser().name,i.value,mem);i.value=''}
 function sSc(){
-  const [a,c]=document.getElementById('sc-t').value.split('|'),m=document.getElementById('sc-m').value||'ナイス配信！';
-  apC('あなた',`¥${Number(a).toLocaleString()} ${m}`,mem,c);scs['あなた']=(scs['あなた']||0)+Number(a);
+  const [a,c]=document.getElementById('sc-t').value.split('|'),m=document.getElementById('sc-m').value||'ナイス配信！',un=curUser().name;
+  apC(un,`¥${Number(a).toLocaleString()} ${m}`,mem,c);scs[un]=(scs[un]||0)+Number(a);
   document.getElementById('rk').innerHTML=Object.entries(scs).sort((x,y)=>y[1]-x[1]).map(([u,v],i)=>`<div class="rp">🏆${i+1}位 ${u} ¥${v.toLocaleString()}</div>`).join('');
   document.getElementById('sc-m').value='';closeM('m-sc');rndStats();
 }
