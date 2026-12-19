@@ -27,7 +27,7 @@ header{position:sticky;top:0;z-index:100;background:rgba(15,15,15,.95);padding:1
 .media-grid{display:grid;gap:14px}.media-card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid #282828}
 .thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}.thumb-wrap img{width:100%;height:100%;object-fit:cover}
 .badge-type{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.8);padding:3px 7px;border-radius:4px;font-size:11px}
-.card-body{padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start}.card-title{font-size:15px;font-weight:bold;margin-bottom:4px}.card-meta{font-size:12px;color:var(--sub)}
+.card-body{padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.card-title{font-size:15px;font-weight:bold;margin-bottom:4px}.card-meta{font-size:12px;color:var(--sub)}
 </style>
 <style>
 .live-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-bottom:10px}
@@ -50,6 +50,7 @@ video#live-video{width:100%;height:100%;object-fit:cover}
 .mini-player{position:fixed;bottom:58px;left:0;right:0;height:62px;background:rgba(28,28,28,.98);border-top:1px solid #333;display:none;align-items:center;padding:0 12px;gap:10px;z-index:150}.mini-player.active{display:flex}.mini-thumb{width:42px;height:42px;border-radius:6px;object-fit:cover}.mini-info{flex:1;overflow:hidden}.mini-title{font-size:13px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;flex-direction:column;padding:16px;overflow-y:auto}.modal.active{display:flex}.modal-card{background:var(--card);border-radius:14px;padding:16px;margin:auto;width:100%;max-width:440px;border:1px solid #333}
 .video-comment-list{max-height:130px;overflow-y:auto;background:#141414;border-radius:8px;padding:8px;margin-top:8px}
+.screen-lock{position:fixed;inset:0;background:#000;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#666}.screen-lock.active{display:flex}
 nav.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f0f0f;border-top:1px solid #222;display:flex;z-index:200}.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sub);font-size:10px;gap:3px;background:transparent}.nav-item.active{color:#fff}.nav-icon{font-size:18px}
 </style>
 </head>
@@ -61,258 +62,493 @@ nav.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:58px;background:#0f
     <button class="btn-icon" onclick="openUploadModal()">＋ 投稿</button>
   </div>
 </header>
-<div id="tab-home" class="tab-view active">
-  <div class="search-bar"><input type="text" id="search-input" placeholder="動画・音楽を検索..." oninput="renderMediaList()"></div>
-  <div class="tags">
-    <button class="tag active" onclick="setTag('all',this)">すべて</button>
-    <button class="tag" onclick="setTag('music',this)">🎵 音楽</button>
-    <button class="tag" onclick="setTag('live',this)">🔴 配信アーカイブ</button>
-    <button class="tag" onclick="setTag('video',this)">🎬 動画</button>
-  </div>
-  <div class="schedule-box">
-    <div class="schedule-info"><h4>📅 次回の配信予定（待機所）</h4><p id="sched-title">週末リクエストライブ</p><div class="countdown" id="sched-countdown">計算中...</div></div>
-    <button class="btn-red" style="padding:8px 12px;font-size:12px" onclick="switchTab('live')">待機所へ</button>
-  </div>
-  <div class="media-grid" id="media-list"></div>
-</div>
-
-<div id="tab-live" class="tab-view">
-  <div class="live-stage">
-    <video id="live-video" playsinline autoplay muted></video>
-    <div class="radio-overlay" id="radio-overlay"><div style="font-weight:bold">📻 ラジオ音声モード配信中</div><div style="font-size:12px;color:#ccc" id="radio-bgm-name">BGM: なし</div></div>
-    <div class="live-badge" id="live-status-badge">待機中</div>
-    <div class="viewer-count">👁 <span id="viewer-num">1</span></div>
-    <div id="reaction-layer"></div>
-  </div>
-  <div style="display:flex;gap:6px;margin-bottom:8px">
-    <button class="btn-dark" style="flex:1;padding:8px" onclick="sendReaction('❤️')">❤️ ハート</button>
-    <button class="btn-dark" style="flex:1;padding:8px" onclick="sendReaction('🎉')">🎉 祝</button>
-    <button class="btn-gold" style="flex:1.2;padding:8px" onclick="openSuperChat()">💰 スパチャ</button>
-  </div>
-  <div class="ranking-bar" id="ranking-bar"><span class="rank-pill">🏆 累計: ¥0</span></div>
-  <div class="chat-box" id="chat-box"></div>
-  <div class="chat-controls">
-    <input type="text" id="chat-input" placeholder="コメントを入力..." onkeypress="if(event.key==='Enter')sendChat()">
-    <button class="btn-red" style="padding:0 16px" onclick="sendChat()">送信</button>
-  </div>
-  <div class="studio-panel">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font-weight:bold;font-size:14px">🎛 配信スタジオ</span>
-      <button class="btn-icon" id="studio-lock-btn" onclick="unlockStudio()">🔒 ロック解除</button>
+<main>
+  <!-- ホームタブ -->
+  <section id="tab-home" class="tab active">
+    <div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto">
+      <button class="btn-icon" onclick="filterHome('all')" style="background:#fff;color:#000">すべて</button>
+      <button class="btn-icon" onclick="filterHome('video')">🎬 動画</button>
+      <button class="btn-icon" onclick="filterHome('music')">🎵 音楽</button>
+      <button class="btn-icon" onclick="filterHome('member')">👑 メンバー限定</button>
     </div>
-    <div id="studio-controls" style="display:none">
-      <div class="studio-grid">
-        <button class="btn-red" onclick="startCameraLive()">📹 カメラ開始</button>
-        <button class="btn-dark" onclick="switchCamera()">🔄 カメラ切替</button>
-        <button class="btn-green" onclick="toggleRadioMode()">📻 ラジオ切替</button>
-        <button class="btn-dark" onclick="stopLive()">⏹ 配信終了</button>
-        <button class="btn-red" id="rec-btn" onclick="toggleRecording()">⏺ 録画保存: OFF</button>
-        <button class="btn-dark" id="bot-toggle-btn" onclick="toggleBot()">🤖 自動コメ: OFF</button>
-        <button class="btn-dark" style="grid-column:span 2" onclick="selectLiveBGM()">🎵 配信BGM選択</button>
+    <div class="media-grid" id="home-media-list"></div>
+  </section>
+
+  <!-- ライブタブ -->
+  <section id="tab-live" class="tab">
+    <div class="live-stage">
+      <video id="live-video" autoplay playsinline muted></video>
+      <div class="radio-overlay" id="radio-overlay">
+        <div style="font-size:42px">📻</div>
+        <div style="font-weight:bold" id="radio-ch-name">yourmail Live ラジオ配信中</div>
       </div>
-      <audio id="live-bgm-audio" loop></audio>
+      <div class="live-badge" id="live-badge">OFFLINE</div>
+      <div class="viewer-count" id="viewer-count">👁 0</div>
+      <div id="reaction-layer"></div>
     </div>
-  </div>
-</div>
-<div id="tab-playlist" class="tab-view">
-  <div class="section-box" style="margin-top:0">
-    <h3>🎵 連続再生＆シャッフル</h3>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn-red" style="flex:1" onclick="playAll(false)">▶ 順番に再生</button>
-      <button class="btn-dark" style="flex:1" onclick="playAll(true)">🔀 シャッフル</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div style="font-weight:bold;font-size:15px" id="live-title-display">配信タイトル：雑談＆音楽ライブ！</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-icon" onclick="sendReaction('❤️')">❤️</button>
+        <button class="btn-icon" onclick="sendReaction('🔥')">🔥</button>
+        <button class="btn-icon" onclick="sendReaction('👏')">👏</button>
+      </div>
     </div>
-  </div>
-  <div id="playlist-items" class="media-grid" style="margin-top:12px"></div>
-</div>
+    <div class="ranking-bar" id="ranking-bar"><div class="rank-pill">🏆 スパチャ待機中...</div></div>
+    <div class="chat-box" id="chat-box"></div>
+    <div class="chat-controls">
+      <input type="text" id="chat-input" placeholder="チャットを送信...">
+      <button class="btn-gold" onclick="openSuperChatModal()">¥</button>
+      <button class="btn-red" onclick="sendChat()">送信</button>
+    </div>
 
-<div id="tab-channel" class="tab-view">
-  <div class="section-box" style="margin-top:0">
-    <div class="ch-header"><img id="ch-avatar-img" class="ch-avatar" src=""><div><h3 id="ch-display-name">yourmail Live</h3><div style="font-size:12px;color:var(--sub)">登録者 <span id="ch-sub-count">1.2万</span>人</div></div></div>
-    <div class="form-row"><label>チャンネル名</label><input type="text" id="set-ch-name"></div>
-    <div class="form-row"><label>登録者数表示</label><input type="text" id="set-sub-count"></div>
-    <div class="form-row"><label>アイコン画像</label><input type="file" accept="image/*" onchange="updateAvatar(this)"></div>
-    <button class="btn-red" style="width:100%" onclick="saveChannelSettings()">設定を保存</button>
-  </div>
-  <div class="section-box">
-    <h3>📅 配信待機所設定</h3>
-    <div class="form-row"><label>配信タイトル</label><input type="text" id="set-sched-title"></div>
-    <div class="form-row"><label>予定日時</label><input type="datetime-local" id="set-sched-time"></div>
-    <button class="btn-dark" style="width:100%" onclick="saveSchedule()">スケジュール更新</button>
-  </div>
-  <div class="section-box">
-    <h3>🔐 合言葉＆バックアップ</h3>
-    <div class="form-row"><label>スタジオ合言葉（初期: 000-000-00）</label><input type="text" id="set-passcode"></div>
-    <button class="btn-dark" style="width:100%;margin-bottom:8px" onclick="updatePasscode()">合言葉を変更</button>
-    <div style="display:flex;gap:8px">
-      <button class="btn-green" style="flex:1" onclick="exportBackup()">📤 書き出し</button>
-      <button class="btn-dark" style="flex:1" onclick="document.getElementById('import-file').click()">📥 復元</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(this)">
+    <!-- スタジオ管理 -->
+    <div class="studio-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:bold;font-size:14px">🎛 配信スタジオ</span>
+        <button class="btn-icon" id="btn-studio-lock" onclick="toggleStudioAuth()">🔒 ロック解除</button>
+      </div>
+      <div id="studio-controls" style="display:none">
+        <div class="form-row" style="margin-top:8px">
+          <input type="text" id="input-live-title" value="雑談＆音楽ライブ！" oninput="updateLiveTitle(this.value)">
+        </div>
+        <div class="studio-grid">
+          <button class="btn-red" id="btn-start-cam" onclick="startLive('camera')">📹 カメラ配信</button>
+          <button class="btn-dark" id="btn-start-radio" onclick="startLive('radio')">📻 ラジオ配信</button>
+          <button class="btn-dark" onclick="switchCamera()">🔄 カメラ切替</button>
+          <button class="btn-dark" onclick="stopLive()">⏹ 配信終了</button>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+  </section>
+  <!-- チャンネルタブ -->
+  <section id="tab-channel" class="tab">
+    <div class="ch-header">
+      <img id="ch-avatar-img" class="ch-avatar" src="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ff0033'/><text x='50' y='62' font-size='45' fill='white' text-anchor='middle' font-family='sans-serif'>Y</text></svg>">
+      <div>
+        <div style="font-size:18px;font-weight:bold" id="ch-name-display">yourmail Live</div>
+        <div style="font-size:12px;color:var(--sub)" id="ch-sub-display">登録者 1,240人 • 動画・音楽アーカイブ</div>
+      </div>
+    </div>
+    <div class="section-box">
+      <div style="font-weight:bold;margin-bottom:8px">⚙️ チャンネル設定</div>
+      <div class="form-row"><label>チャンネル名</label><input type="text" id="set-ch-name" value="yourmail Live"></div>
+      <div class="form-row"><label>登録者数（表示用）</label><input type="text" id="set-ch-subs" value="1,240"></div>
+      <div class="form-row"><label>アイコン画像変更</label><input type="file" id="set-ch-avatar" accept="image/*"></div>
+      <div class="form-row"><label>スタジオ暗証番号</label><input type="text" id="set-passcode" value="000-000-00"></div>
+      <button class="btn-red" style="width:100%" onclick="saveChannelSettings()">設定を保存</button>
+    </div>
+    <div class="section-box">
+      <div style="font-weight:bold;margin-bottom:8px">📂 保存済みアーカイブ管理</div>
+      <div id="channel-manage-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+</main>
 
+<!-- ミニプレイヤー -->
 <div class="mini-player" id="mini-player">
   <img id="mini-thumb" class="mini-thumb" src="">
-  <div class="mini-info" onclick="openFullPlayer()">
+  <div class="mini-info" onclick="openPlayerFromMini()">
     <div class="mini-title" id="mini-title">タイトル</div>
-    <div style="font-size:11px;color:var(--sub)">タップして詳細・コメント</div>
+    <div style="font-size:11px;color:var(--sub)" id="mini-sub">再生中</div>
   </div>
-  <div style="display:flex;gap:6px">
-    <button class="btn-icon" onclick="prevTrack()">⏮</button>
-    <button class="btn-red" style="padding:8px 12px" id="mini-play-btn" onclick="togglePlay()">⏸</button>
-    <button class="btn-icon" onclick="nextTrack()">⏭</button>
-    <button class="btn-icon" onclick="closePlayer()">✕</button>
-  </div>
+  <button class="btn-icon" id="mini-play-btn" onclick="togglePlayPause()">⏸</button>
+  <button class="btn-icon" onclick="toggleScreenLock()" title="画面ロック">🔒</button>
+  <button class="btn-icon" onclick="closeMiniPlayer()">✕</button>
 </div>
 
-<div class="modal" id="full-player-modal">
+<!-- 再生モーダル -->
+<div class="modal" id="player-modal">
   <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <span style="font-weight:bold">再生プレイヤー</span>
-      <button class="btn-icon" onclick="closeFullPlayer()">▼ 閉じる</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-weight:bold" id="player-title">タイトル</span>
+      <button class="btn-icon" onclick="closePlayerModal()">✕ 閉じる</button>
     </div>
-    <div id="player-media-container" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-bottom:10px"></div>
-    <h3 id="full-title" style="font-size:16px;margin-bottom:2px">タイトル</h3>
-    <p id="full-meta" style="font-size:12px;color:var(--sub);margin-bottom:10px">再生回数 0回</p>
-    <div style="display:flex;gap:6px;margin-bottom:10px">
-      <button class="btn-dark" style="flex:1" id="like-btn" onclick="likeCurrentVideo()">👍 高評価 0</button>
-      <button class="btn-dark" style="flex:1" id="speed-btn" onclick="cycleSpeed()">⏩ 速度 1.0x</button>
-      <button class="btn-dark" style="flex:1" onclick="togglePiP()">📺 小窓再生</button>
-    </div>
-    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px">
-      <button class="btn-dark" onclick="prevTrack()">⏮ 前へ</button>
-      <button class="btn-red" style="padding:10px 20px" id="full-play-btn" onclick="togglePlay()">⏸ 一時停止</button>
-      <button class="btn-dark" onclick="nextTrack()">⏭ 次へ</button>
-      <button class="btn-dark" id="loop-btn" onclick="toggleLoop()">🔁 ON</button>
-    </div>
-    <div style="border-top:1px solid #333;padding-top:10px">
-      <div style="font-size:12px;font-weight:bold;margin-bottom:6px">💬 コメント</div>
+    <video id="main-player" controls playsinline style="width:100%;border-radius:8px;background:#000;max-height:240px"></video>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <span style="font-size:12px;color:var(--sub)" id="player-meta">再生回数 0回</span>
       <div style="display:flex;gap:6px">
-        <input type="text" id="video-comment-input" placeholder="コメントする..." style="flex:1;background:#2a2a2a;color:#fff;padding:8px">
-        <button class="btn-red" style="padding:0 12px" onclick="addVideoComment()">投稿</button>
+        <button class="btn-icon" onclick="likeCurrentMedia()">👍 <span id="player-likes">0</span></button>
+        <button class="btn-icon" onclick="toggleLoop()">🔁 <span id="loop-status">OFF</span></button>
       </div>
-      <div class="video-comment-list" id="video-comment-list"></div>
+    </div>
+    <div class="video-comment-list" id="video-comment-list"></div>
+    <div class="chat-controls">
+      <input type="text" id="video-comment-input" placeholder="コメントを追加...">
+      <button class="btn-red" onclick="addVideoComment()">投稿</button>
     </div>
   </div>
 </div>
-
+<!-- 投稿モーダル -->
 <div class="modal" id="upload-modal">
   <div class="modal-card">
-    <h3 style="margin-bottom:12px">📤 音楽・動画を投稿</h3>
-    <div class="form-row"><label>タイトル</label><input type="text" id="up-title" placeholder="曲名やタイトル"></div>
-    <div class="form-row"><label>タグ</label><select id="up-tag"><option value="music">🎵 音楽</option><option value="live">🔴 配信アーカイブ</option><option value="video">🎬 動画</option></select></div>
-    <div class="form-row"><label>音声または動画ファイル</label><input type="file" id="up-file" accept="audio/*,video/*"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-weight:bold">📤 動画・音楽をアップロード</span>
+      <button class="btn-icon" onclick="closeModal('upload-modal')">✕</button>
+    </div>
+    <div class="form-row"><label>タイトル</label><input type="text" id="up-title" placeholder="作品タイトルを入力"></div>
+    <div class="form-row"><label>メディアファイル（動画 / 音声）</label><input type="file" id="up-file" accept="video/*,audio/*"></div>
     <div class="form-row"><label>サムネイル画像（任意）</label><input type="file" id="up-thumb" accept="image/*"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn-dark" style="flex:1" onclick="closeUploadModal()">キャンセル</button>
-      <button class="btn-red" style="flex:1" onclick="saveMediaItem()">保存する</button>
+    <div class="form-row">
+      <label>公開範囲</label>
+      <select id="up-access">
+        <option value="public">🌐 全体公開</option>
+        <option value="member">👑 メンバー限定</option>
+      </select>
+    </div>
+    <button class="btn-red" style="width:100%" onclick="uploadMedia()">保存して公開</button>
+  </div>
+</div>
+
+<!-- スパチャモーダル -->
+<div class="modal" id="superchat-modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span style="font-weight:bold">💸 スーパーチャット送信</span>
+      <button class="btn-icon" onclick="closeModal('superchat-modal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>金額ティア</label>
+      <select id="sc-tier">
+        <option value="200|#4fc3f7">¥200（ブルー）</option>
+        <option value="500|#81c784">¥500（グリーン）</option>
+        <option value="1000|#ffd54f">¥1,000（イエロー）</option>
+        <option value="5000|#ff8a65">¥5,000（オレンジ）</option>
+        <option value="10000|#e57373">¥10,000（レッド）</option>
+      </select>
+    </div>
+    <div class="form-row"><label>メッセージ</label><input type="text" id="sc-msg" placeholder="応援メッセージを入力！"></div>
+    <button class="btn-gold" style="width:100%" onclick="sendSuperChat()">スパチャを贈る</button>
+  </div>
+</div>
+
+<!-- 暗証番号モーダル -->
+<div class="modal" id="auth-modal">
+  <div class="modal-card">
+    <div style="font-weight:bold;margin-bottom:8px">🔐 スタジオ暗証番号を入力</div>
+    <div class="form-row"><input type="password" id="auth-input" placeholder="000-000-00"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-dark" style="flex:1" onclick="closeModal('auth-modal')">キャンセル</button>
+      <button class="btn-red" style="flex:1" onclick="verifyStudioAuth()">解除する</button>
     </div>
   </div>
 </div>
 
+<!-- 画面ロック（ポケット誤操作防止） -->
+<div class="screen-lock" id="screen-lock" onclick="toggleScreenLock()">
+  <div style="font-size:40px">🔒</div>
+  <div>画面ロック中（バックグラウンド再生対応）</div>
+  <div style="font-size:12px">画面をタップして解除</div>
+</div>
+
+<!-- ボトムナビ -->
 <nav class="bottom-nav">
-  <button class="nav-item active" onclick="switchTab('home',this)"><span class="nav-icon">🏠</span><span>ホーム</span></button>
-  <button class="nav-item" onclick="switchTab('live',this)"><span class="nav-icon">📡</span><span>ライブ</span></button>
-  <button class="nav-item" onclick="switchTab('playlist',this)"><span class="nav-icon">🎶</span><span>連続再生</span></button>
-  <button class="nav-item" onclick="switchTab('channel',this)"><span class="nav-icon">👤</span><span>チャンネル</span></button>
+  <button class="nav-item active" onclick="switchTab('home',this)"><span class="nav-icon">🏠</span>ホーム</button>
+  <button class="nav-item" onclick="switchTab('live',this)"><span class="nav-icon">📡</span>ライブ</button>
+  <button class="nav-item" onclick="switchTab('channel',this)"><span class="nav-icon">👤</span>チャンネル</button>
 </nav>
 <script>
-const defaultIconUrl=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#0f0f0f';x.fillRect(0,0,512,512);x.fillStyle='#ff0000';x.beginPath();x.roundRect(46,106,420,300,75);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(215,186);x.lineTo(215,326);x.lineTo(335,256);x.fill();const u=c.toDataURL();document.getElementById('app-icon').href=u;document.getElementById('fav-icon').href=u;return u})();
-let db,mediaList=[],currentTag='all',queue=[],currentIndex=-1,activeMediaEl=null,isLoop=true,speedIdx=0;
-const speeds=[1,1.25,1.5,2,0.75];
-let state=JSON.parse(localStorage.getItem('yourmail_state'))||{chName:'yourmail Live',subCount:'1.2万',avatar:'',passcode:'000-000-00',isMember:false,schedTitle:'週末リクエストライブ',schedTime:new Date(Date.now()+10800000).toISOString().slice(0,16)};
-const saveState=()=>localStorage.setItem('yourmail_state',JSON.stringify(state));
+const DB_NAME='yourmail_live_db',STORE_NAME='media_store';
+let db,mediaList=[],currentFilter='all',currentPlaying=null,isMember=false,studioUnlocked=false;
+let liveStream=null,facingMode='user',liveMode='camera',isLive=false,viewerTimer=null,botTimer=null;
+let superChatTotals={};
 
-function initDB(){return new Promise(r=>{const q=indexedDB.open('YourmailDB_Final',1);q.onupgradeneeded=e=>e.target.result.createObjectStore('media',{keyPath:'id'});q.onsuccess=e=>{db=e.target.result;r()}})}
-const putDB=i=>new Promise(r=>{const t=db.transaction('media','readwrite');t.objectStore('media').put(i);t.oncomplete=()=>r()});
-const toURL=f=>new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result);d.readAsDataURL(f)});
+const defaultThumb="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23222'/><text x='80' y='52' font-size='24' fill='%23ff0033' text-anchor='middle' font-family='sans-serif'>▶</text></svg>";
 
-window.addEventListener('DOMContentLoaded',async()=>{await initDB();applyUI();await loadDB();setInterval(updateCD,1000);addChat('システム','ようこそ！コメントやスパチャで盛り上げよう🎉',false)});
-function applyUI(){
-  ['header-ch-name','ch-display-name'].forEach(i=>document.getElementById(i).textContent=state.chName);
-  document.getElementById('ch-sub-count').textContent=state.subCount;
-  document.getElementById('set-ch-name').value=state.chName;
-  document.getElementById('set-sub-count').value=state.subCount;
-  document.getElementById('ch-avatar-img').src=state.avatar||defaultIconUrl;
-  document.getElementById('sched-title').textContent=state.schedTitle;
-  document.getElementById('set-sched-title').value=state.schedTitle;
-  document.getElementById('set-sched-time').value=state.schedTime;
-  const b=document.getElementById('btn-member');b.textContent=state.isMember?'👑 メンバー済':'👑 メンバー登録';b.style.background=state.isMember?'#2ba640':'#2a2a2a';
+window.onload=()=>{
+  loadSettings();
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=e=>{e.target.result.createObjectStore(STORE_NAME,{keyPath:'id'})};
+  req.onsuccess=e=>{db=e.target.result;loadMediaFromDB()};
+};
+
+function loadSettings(){
+  const name=localStorage.getItem('yl_ch_name')||'yourmail Live';
+  const subs=localStorage.getItem('yl_ch_subs')||'1,240';
+  const avatar=localStorage.getItem('yl_ch_avatar');
+  const pass=localStorage.getItem('yl_passcode')||'000-000-00';
+  document.getElementById('header-ch-name').textContent=name;
+  document.getElementById('ch-name-display').textContent=name;
+  document.getElementById('radio-ch-name').textContent=name+' ラジオ配信中';
+  document.getElementById('ch-sub-display').textContent=`登録者 ${subs}人 • 動画・音楽アーカイブ`;
+  document.getElementById('set-ch-name').value=name;
+  document.getElementById('set-ch-subs').value=subs;
+  document.getElementById('set-passcode').value=pass;
+  if(avatar)document.getElementById('ch-avatar-img').src=avatar;
+  generateAppIcon(name,avatar);
 }
-function switchTab(id,btn){document.querySelectorAll('.tab-view').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');if(btn){document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));btn.classList.add('active')}}
-const openUploadModal=()=>document.getElementById('upload-modal').classList.add('active');
-const closeUploadModal=()=>document.getElementById('upload-modal').classList.remove('active');
 
-async function saveMediaItem(){
+function saveChannelSettings(){
+  const name=document.getElementById('set-ch-name').value.trim()||'yourmail Live';
+  const subs=document.getElementById('set-ch-subs').value.trim()||'0';
+  const pass=document.getElementById('set-passcode').value.trim()||'000-000-00';
+  const file=document.getElementById('set-ch-avatar').files[0];
+  localStorage.setItem('yl_ch_name',name);
+  localStorage.setItem('yl_ch_subs',subs);
+  localStorage.setItem('yl_passcode',pass);
+  if(file){
+    const r=new FileReader();
+    r.onload=e=>{localStorage.setItem('yl_ch_avatar',e.target.result);loadSettings();alert('設定を保存しました！')};
+    r.readAsDataURL(file);
+  }else{loadSettings();alert('設定を保存しました！')}
+}
+
+function generateAppIcon(name,avatarUrl){
+  const c=document.createElement('canvas');c.width=180;c.height=180;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ff0033';ctx.fillRect(0,0,180,180);
+  if(avatarUrl){
+    const img=new Image();
+    img.onload=()=>{ctx.drawImage(img,0,0,180,180);setAppleIcon(c.toDataURL())};
+    img.src=avatarUrl;
+  }else{
+    ctx.fillStyle='#fff';ctx.font='bold 80px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(name.charAt(0).toUpperCase(),90,95);
+    setAppleIcon(c.toDataURL());
+  }
+}
+function setAppleIcon(url){
+  let link=document.querySelector("link[rel='apple-touch-icon']");
+  if(!link){link=document.createElement('link');link.rel='apple-touch-icon';document.head.appendChild(link)}
+  link.href=url;
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  el.classList.add('active');
+}
+function openUploadModal(){document.getElementById('upload-modal').classList.add('active')}
+function openSuperChatModal(){document.getElementById('superchat-modal').classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+function toggleMember(){
+  isMember=!isMember;
+  const btn=document.getElementById('btn-member');
+  btn.textContent=isMember?'👑 メンバー済':'👑 メンバー登録';
+  btn.style.background=isMember?'var(--green)':'var(--card2)';
+  renderMedia();
+}
+
+function uploadMedia(){
   const title=document.getElementById('up-title').value.trim()||'無題のコンテンツ';
-  const tag=document.getElementById('up-tag').value;
-  const f=document.getElementById('up-file').files[0];
-  const th=document.getElementById('up-thumb').files[0];
-  if(!f)return alert('ファイルを選択してください');
-  await putDB({id:Date.now(),title,tag,type:f.type.startsWith('video')?'video':'audio',blob:f,thumb:th?await toURL(th):defaultIconUrl,date:new Date().toLocaleDateString(),views:0,likes:0,comments:[]});
-  closeUploadModal();document.getElementById('up-title').value='';document.getElementById('up-file').value='';await loadDB();
-}
-function loadDB(){return new Promise(r=>{const q=db.transaction('media','readonly').objectStore('media').getAll();q.onsuccess=()=>{mediaList=q.result.reverse();renderMediaList();r()}})}
-function deleteMedia(id,e){e.stopPropagation();if(!confirm('削除しますか？'))return;const t=db.transaction('media','readwrite');t.objectStore('media').delete(id);t.oncomplete=()=>loadDB()}
-function setTag(t,btn){currentTag=t;document.querySelectorAll('.tag').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMediaList()}
-function renderMediaList(){
-  const kw=document.getElementById('search-input').value.toLowerCase();
-  const list=mediaList.filter(m=>(currentTag==='all'||m.tag===currentTag)&&m.title.toLowerCase().includes(kw));
-  const tn={music:'🎵 音楽',live:'🔴 配信',video:'🎬 動画'};
-  const h=list.length?list.map(m=>`<div class="media-card" onclick="playFromList(${m.id})"><div class="thumb-wrap"><img src="${m.thumb}"><span class="badge-type">${tn[m.tag]||'メディア'}</span></div><div class="card-body"><div><div class="card-title">${m.title}</div><div class="card-meta">${state.chName} • ${m.views||0}回視聴 • 👍${m.likes||0}</div></div><button class="btn-icon" onclick="deleteMedia(${m.id},event)">🗑</button></div></div>`).join(''):'<p style="color:var(--sub);text-align:center;padding:30px">右上の「＋ 投稿」から追加できます</p>';
-  document.getElementById('media-list').innerHTML=h;document.getElementById('playlist-items').innerHTML=h;
+  const file=document.getElementById('up-file').files[0];
+  const thumbFile=document.getElementById('up-thumb').files[0];
+  const access=document.getElementById('up-access').value;
+  if(!file)return alert('動画または音声ファイルを選択してください');
+  const type=file.type.startsWith('audio')?'music':'video';
+  const saveRecord=(thumbData)=>{
+    const item={id:Date.now(),title,type,access,blob:file,thumb:thumbData||defaultThumb,views:0,likes:0,comments:[],date:new Date().toLocaleDateString()};
+    const tx=db.transaction(STORE_NAME,'readwrite');
+    tx.objectStore(STORE_NAME).put(item);
+    tx.oncomplete=()=>{closeModal('upload-modal');document.getElementById('up-title').value='';document.getElementById('up-file').value='';loadMediaFromDB()};
+  };
+  if(thumbFile){
+    const r=new FileReader();r.onload=e=>saveRecord(e.target.result);r.readAsDataURL(thumbFile);
+  }else saveRecord(null);
 }
 
-function playFromList(id){queue=[...mediaList];currentIndex=queue.findIndex(m=>m.id===id);startTrack(queue[currentIndex])}
-function playAll(shuf){if(!mediaList.length)return alert('メディアがありません');queue=[...mediaList];if(shuf)queue.sort(()=>Math.random()-.5);currentIndex=0;startTrack(queue[0])}
-async function startTrack(item){
-  if(!item)return;
-  item.views=(item.views||0)+1;await putDB(item);renderMediaList();
-  const url=URL.createObjectURL(item.blob);const c=document.getElementById('player-media-container');c.innerHTML='';
-  if(item.type==='video'){activeMediaEl=document.createElement('video');activeMediaEl.src=url;activeMediaEl.controls=true;activeMediaEl.playsInline=true;activeMediaEl.style.cssText='width:100%;height:100%';c.appendChild(activeMediaEl)}
-  else{const i=document.createElement('img');i.src=item.thumb;i.style.cssText='width:100%;height:100%;object-fit:cover';c.appendChild(i);activeMediaEl=document.createElement('audio');activeMediaEl.src=url;c.appendChild(activeMediaEl)}
-  activeMediaEl.playbackRate=speeds[speedIdx];activeMediaEl.onended=()=>nextTrack();activeMediaEl.play();
-  document.getElementById('mini-player').classList.add('active');document.getElementById('mini-thumb').src=item.thumb;document.getElementById('mini-title').textContent=item.title;
-  document.getElementById('full-title').textContent=item.title;document.getElementById('full-meta').textContent=`${state.chName} • ${item.views}回視聴 • ${item.date}`;
-  document.getElementById('like-btn').textContent=`👍 高評価 ${item.likes||0}`;renderComments(item);updBtns(true);
+function loadMediaFromDB(){
+  const tx=db.transaction(STORE_NAME,'readonly');
+  tx.objectStore(STORE_NAME).getAll().onsuccess=e=>{mediaList=e.target.result.reverse();renderMedia()};
 }
-  async function likeCurrentVideo(){const i=queue[currentIndex];if(!i)return;i.likes=(i.likes||0)+1;await putDB(i);document.getElementById('like-btn').textContent=`👍 高評価 ${i.likes}`;renderMediaList()}
-function cycleSpeed(){speedIdx=(speedIdx+1)%speeds.length;const s=speeds[speedIdx];if(activeMediaEl)activeMediaEl.playbackRate=s;document.getElementById('speed-btn').textContent=`⏩ 速度 ${s}x`}
-async function togglePiP(){if(!activeMediaEl||activeMediaEl.tagName!=='VIDEO')return alert('動画再生中のみ小窓再生できます');try{document.pictureInPictureElement?await document.exitPictureInPicture():await activeMediaEl.requestPictureInPicture()}catch(e){alert('小窓再生に非対応です')}}
-function renderComments(i){const cm=i.comments||[];document.getElementById('video-comment-list').innerHTML=cm.length?cm.map(c=>`<div style="font-size:12px;border-bottom:1px solid #222;padding:4px 0"><b>${c.u}:</b> ${c.t}</div>`).join(''):'<div style="font-size:11px;color:var(--sub)">コメントはまだありません</div>'}
-async function addVideoComment(){const i=queue[currentIndex],inp=document.getElementById('video-comment-input'),t=inp.value.trim();if(!i||!t)return;if(!i.comments)i.comments=[];i.comments.unshift({u:state.isMember?'👑 あなた':'あなた',t});inp.value='';await putDB(i);renderComments(i)}
 
-function togglePlay(){if(!activeMediaEl)return;activeMediaEl.paused?(activeMediaEl.play(),updBtns(true)):(activeMediaEl.pause(),updBtns(false))}
-function updBtns(p){document.getElementById('mini-play-btn').textContent=p?'⏸':'▶';document.getElementById('full-play-btn').textContent=p?'⏸ 一時停止':'▶ 再生'}
-function nextTrack(){if(!queue.length)return;currentIndex++;if(currentIndex>=queue.length){if(isLoop)currentIndex=0;else return}startTrack(queue[currentIndex])}
-function prevTrack(){if(!queue.length)return;currentIndex=(currentIndex-1+queue.length)%queue.length;startTrack(queue[currentIndex])}
-function toggleLoop(){isLoop=!isLoop;document.getElementById('loop-btn').textContent=`🔁 ${isLoop?'ON':'OFF'}`}
-const openFullPlayer=()=>document.getElementById('full-player-modal').classList.add('active');
-const closeFullPlayer=()=>document.getElementById('full-player-modal').classList.remove('active');
-function closePlayer(){if(activeMediaEl)activeMediaEl.pause();document.getElementById('mini-player').classList.remove('active')}
+function deleteMedia(id){
+  if(!confirm('このアーカイブを削除しますか？'))return;
+  const tx=db.transaction(STORE_NAME,'readwrite');
+  tx.objectStore(STORE_NAME).delete(id);
+  tx.oncomplete=()=>loadMediaFromDB();
+}
 
-let liveStream=null,facing='user',isRadio=false,botTimer=null,superTotal=0,donors={},recorder=null,chunks=[];
-function unlockStudio(){const c=prompt('スタジオの合言葉を入力');if(c===state.passcode){document.getElementById('studio-controls').style.display='block';document.getElementById('studio-lock-btn').textContent='🔓 解除済'}else if(c!==null)alert('合言葉が違います')}
-async function startCameraLive(){try{if(liveStream)liveStream.getTracks().forEach(t=>t.stop());liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});document.getElementById('live-video').srcObject=liveStream;document.getElementById('live-status-badge').textContent='🔴 LIVE';document.getElementById('viewer-num').textContent=Math.floor(Math.random()*40)+12}catch(e){alert('カメラ起動失敗（ラジオ配信は可能です）')}}
-function switchCamera(){facing=facing==='user'?'environment':'user';startCameraLive()}
-function toggleRadioMode(){isRadio=!isRadio;document.getElementById('radio-overlay').classList.toggle('active',isRadio);if(isRadio)document.getElementById('live-status-badge').textContent='📻 RADIO'}
-function toggleRecording(){const b=document.getElementById('rec-btn');if(recorder&&recorder.state==='recording'){recorder.stop();b.textContent='⏺ 録画保存: OFF';return}if(!liveStream)return alert('先にカメラを開始してください');try{chunks=[];recorder=new MediaRecorder(liveStream);recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};recorder.onstop=async()=>{const blob=new Blob(chunks,{type:'video/mp4'});await putDB({id:Date.now(),title:`配信アーカイブ (${new Date().toLocaleTimeString()})`,tag:'live',type:'video',blob,thumb:defaultIconUrl,date:new Date().toLocaleDateString(),views:1,likes:0,comments:[]});await loadDB();alert('配信アーカイブに保存しました！')};recorder.start();b.textContent='⏹ 録画停止＆保存'}catch(e){alert('録画非対応の端末です')}}
-function stopLive(){if(recorder&&recorder.state==='recording')recorder.stop();if(liveStream)liveStream.getTracks().forEach(t=>t.stop());document.getElementById('live-video').srcObject=null;document.getElementById('live-status-badge').textContent='終了';document.getElementById('live-bgm-audio').pause()}
-function selectLiveBGM(){const a=mediaList.filter(m=>m.type==='audio');if(!a.length)return alert('先に音楽を投稿してください');const el=document.getElementById('live-bgm-audio');el.src=URL.createObjectURL(a[0].blob);el.volume=.35;el.play();document.getElementById('radio-bgm-name').textContent='BGM: '+a[0].title;alert('BGM再生: '+a[0].title)}
-function sendReaction(e){const l=document.getElementById('reaction-layer'),d=document.createElement('div');d.className='float-emoji';d.textContent=e;d.style.left=(15+Math.random()*70)+'%';l.appendChild(d);setTimeout(()=>d.remove(),2000)}
-function addChat(u,t,mem,amt=0){const box=document.getElementById('chat-box'),d=document.createElement('div');d.className='chat-msg'+(amt?' super':'');if(amt){d.style.background=amt>=5000?'#ff4d4d':amt>=1000?'#ffb800':'#3ea6ff';d.innerHTML=`<div>💰 ${u} ¥${amt.toLocaleString()}</div><div>${t}</div>`;superTotal+=amt;donors[u]=(donors[u]||0)+amt;updRank()}else{d.innerHTML=`${mem?'<span class="badge-mem">👑 メンバー</span>':''}<b style="color:#aaa">${u}:</b> ${t}`}box.appendChild(d);box.scrollTop=box.scrollHeight}
-function sendChat(){const i=document.getElementById('chat-input'),t=i.value.trim();if(t){addChat('あなた',t,state.isMember);i.value=''}}
-function openSuperChat(){const a=parseInt(prompt('スパチャ金額（例: 500, 1000, 5000）','1000'));if(!a||isNaN(a))return;addChat('あなた',prompt('メッセージ','応援してます！')||'ナイス！',state.isMember,a);sendReaction('🎉')}
-function updRank(){const s=Object.entries(donors).sort((a,b)=>b[1]-a[1]).slice(0,3);document.getElementById('ranking-bar').innerHTML=`<span class="rank-pill">🏆 累計: ¥${superTotal.toLocaleString()}</span>`+s.map(([u,a],i)=>`<span class="rank-pill">${i+1}位 ${u}(¥${a.toLocaleString()})</span>`).join('')}
-function toggleBot(){const b=document.getElementById('bot-toggle-btn');if(botTimer){clearInterval(botTimer);botTimer=null;b.textContent='🤖 自動コメ: OFF'}else{b.textContent='🤖 自動コメ: ON';const ns=['ケンタ','みさき','音楽好き','夜更かし民','ゆい'],ms=['こんばんは！','音質最高！','888888','初見です！','作業BGMにします'],ps=[500,1000,5000];botTimer=setInterval(()=>{const u=ns[Math.floor(Math.random()*ns.length)];Math.random()<.15?(addChat(u,'最高！',true,ps[Math.floor(Math.random()*3)]),sendReaction('❤️')):(addChat(u,ms[Math.floor(Math.random()*ms.length)],Math.random()<.4),Math.random()<.5&&sendReaction('❤️'))},3200)}}
-function toggleMember(){state.isMember=!state.isMember;saveState();applyUI();alert(state.isMember?'👑 メンバー登録しました！':'解除しました')}
-function saveChannelSettings(){state.chName=document.getElementById('set-ch-name').value.trim()||'yourmail Live';state.subCount=document.getElementById('set-sub-count').value.trim()||'1.2万';saveState();applyUI();alert('保存しました')}
-async function updateAvatar(i){if(i.files[0]){state.avatar=await toURL(i.files[0]);saveState();applyUI()}}
-function saveSchedule(){state.schedTitle=document.getElementById('set-sched-title').value;state.schedTime=document.getElementById('set-sched-time').value;saveState();applyUI();alert('更新しました')}
-function updateCD(){const diff=new Date(state.schedTime).getTime()-Date.now(),el=document.getElementById('sched-countdown');if(isNaN(diff)||diff<=0)return el.textContent='🔴 まもなく配信開始！';el.textContent=`開始まで ${Math.floor(diff/3600000)}時間 ${Math.floor((diff%3600000)/60000)}分 ${Math.floor((diff%60000)/1000)}秒`}
-function updatePasscode(){const p=document.getElementById('set-passcode').value.trim();if(p){state.passcode=p;saveState();alert('変更しました')}}
-function exportBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='backup.json';a.click()}
-function importBackup(i){if(!i.files[0])return;const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);saveState();applyUI();alert('復元しました')}catch(e){alert('読込失敗')}};r.readAsText(i.files[0])}
+function filterHome(f){currentFilter=f;renderMedia()}
+
+function renderMedia(){
+  const home=document.getElementById('home-media-list');
+  const manage=document.getElementById('channel-manage-list');
+  home.innerHTML='';manage.innerHTML='';
+  const filtered=mediaList.filter(m=>currentFilter==='all'||m.type===currentFilter||(currentFilter==='member'&&m.access==='member'));
+  if(!filtered.length)home.innerHTML='<div style="color:var(--sub);text-align:center;padding:30px">右上の「＋ 投稿」から動画や音楽を追加できます</div>';
+  filtered.forEach(m=>{
+    const card=document.createElement('div');card.className='media-card';
+    card.onclick=()=>playMedia(m.id);
+    card.innerHTML=`
+      <div class="thumb-wrap">
+        <img class="thumb" src="${m.thumb}">
+        ${m.access==='member'?'<span class="badge-overlay">👑 メンバー限定</span>':''}
+        <span class="type-tag">${m.type==='music'?'🎵 音楽':'🎬 動画'}</span>
+      </div>
+      <div class="media-info">
+        <div class="media-title">${m.title}</div>
+        <div class="media-meta">${m.views}回視聴 • 👍 ${m.likes} • ${m.date}</div>
+      </div>`;
+    home.appendChild(card);
+  });
+  mediaList.forEach(m=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;background:var(--card2);padding:8px 10px;border-radius:8px';
+    row.innerHTML=`<span style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.title}</span><button class="btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteMedia(${m.id})">削除</button>`;
+    manage.appendChild(row);
+  });
+}
+function playMedia(id){
+  const m=mediaList.find(x=>x.id===id);
+  if(!m)return;
+  if(m.access==='member'&&!isMember)return alert('このコンテンツはメンバー限定です。右上の「👑 メンバー登録」から登録してください！');
+  currentPlaying=m;m.views++;
+  db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).put(m);
+  const player=document.getElementById('main-player');
+  player.src=URL.createObjectURL(m.blob);
+  player.play();
+  document.getElementById('player-title').textContent=m.title;
+  document.getElementById('player-meta').textContent=`再生回数 ${m.views}回 • ${m.date}`;
+  document.getElementById('player-likes').textContent=m.likes;
+  renderVideoComments();
+  document.getElementById('player-modal').classList.add('active');
+  document.getElementById('mini-thumb').src=m.thumb;
+  document.getElementById('mini-title').textContent=m.title;
+  document.getElementById('mini-play-btn').textContent='⏸';
+  document.getElementById('mini-player').classList.add('active');
+  renderMedia();
+}
+function closePlayerModal(){document.getElementById('player-modal').classList.remove('active')}
+function openPlayerFromMini(){if(currentPlaying)document.getElementById('player-modal').classList.add('active')}
+function togglePlayPause(){
+  const p=document.getElementById('main-player');
+  if(p.paused){p.play();document.getElementById('mini-play-btn').textContent='⏸'}
+  else{p.pause();document.getElementById('mini-play-btn').textContent='▶'}
+}
+function closeMiniPlayer(){
+  const p=document.getElementById('main-player');p.pause();p.src='';
+  document.getElementById('mini-player').classList.remove('active');
+}
+function toggleLoop(){
+  const p=document.getElementById('main-player');p.loop=!p.loop;
+  document.getElementById('loop-status').textContent=p.loop?'ON':'OFF';
+}
+function likeCurrentMedia(){
+  if(!currentPlaying)return;
+  currentPlaying.likes++;
+  document.getElementById('player-likes').textContent=currentPlaying.likes;
+  db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).put(currentPlaying);
+  renderMedia();
+}
+function addVideoComment(){
+  const inp=document.getElementById('video-comment-input');
+  if(!inp.value.trim()||!currentPlaying)return;
+  currentPlaying.comments.push(inp.value.trim());inp.value='';
+  db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).put(currentPlaying);
+  renderVideoComments();
+}
+function renderVideoComments(){
+  const box=document.getElementById('video-comment-list');
+  box.innerHTML=currentPlaying.comments.map(c=>`<div style="font-size:12px;padding:4px 0;border-bottom:1px solid #222">💬 ${c}</div>`).join('')||'<div style="font-size:11px;color:#666">コメントはまだありません</div>';
+}
+function toggleScreenLock(){document.getElementById('screen-lock').classList.toggle('active')}
+
+function toggleStudioAuth(){
+  if(studioUnlocked){
+    studioUnlocked=false;
+    document.getElementById('studio-controls').style.display='none';
+    document.getElementById('btn-studio-lock').textContent='🔒 ロック解除';
+  }else{
+    document.getElementById('auth-input').value='';
+    document.getElementById('auth-modal').classList.add('active');
+  }
+}
+function verifyStudioAuth(){
+  const pass=localStorage.getItem('yl_passcode')||'000-000-00';
+  if(document.getElementById('auth-input').value===pass){
+    studioUnlocked=true;
+    closeModal('auth-modal');
+    document.getElementById('studio-controls').style.display='block';
+    document.getElementById('btn-studio-lock').textContent='🔓 ロックする';
+  }else alert('暗証番号が違います');
+}
+function updateLiveTitle(val){document.getElementById('live-title-display').textContent='配信タイトル：'+val}
+
+async function startLive(mode){
+  stopLive(true);
+  liveMode=mode;
+  try{
+    const constraints=mode==='camera'?{video:{facingMode},audio:true}:{video:false,audio:true};
+    liveStream=await navigator.mediaDevices.getUserMedia(constraints);
+    const vid=document.getElementById('live-video');
+    vid.srcObject=liveStream;
+    document.getElementById('radio-overlay').classList.toggle('active',mode==='radio');
+    isLive=true;
+    document.getElementById('live-badge').textContent='● LIVE';
+    startLiveSimulation();
+  }catch(e){alert('カメラまたはマイクの許可が必要です：'+e.message)}
+}
+async function switchCamera(){
+  if(!isLive||liveMode!=='camera')return;
+  facingMode=facingMode==='user'?'environment':'user';
+  startLive('camera');
+}
+function stopLive(silent){
+  if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null}
+  document.getElementById('live-video').srcObject=null;
+  document.getElementById('radio-overlay').classList.remove('active');
+  isLive=false;
+  document.getElementById('live-badge').textContent='OFFLINE';
+  document.getElementById('viewer-count').textContent='👁 0';
+  clearInterval(viewerTimer);clearInterval(botTimer);
+  if(!silent)appendChat('システム','配信を終了しました');
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  if(!inp.value.trim())return;
+  appendChat('あなた',inp.value.trim(),isMember);
+  inp.value='';
+}
+function sendSuperChat(){
+  const [amount,color]=document.getElementById('sc-tier').value.split('|');
+  const msg=document.getElementById('sc-msg').value.trim()||'ナイス配信！';
+  appendChat('あなた',`¥${Number(amount).toLocaleString()} ${msg}`,isMember,color);
+  superChatTotals['あなた']=(superChatTotals['あなた']||0)+Number(amount);
+  updateRanking();
+  document.getElementById('sc-msg').value='';
+  closeModal('superchat-modal');
+}
+function appendChat(user,text,member=false,superColor=null){
+  const box=document.getElementById('chat-box');
+  const div=document.createElement('div');
+  div.className='chat-msg'+(superColor?' super':'');
+  if(superColor)div.style.background=superColor;
+  div.innerHTML=`${member?'<span class="badge-mem">👑</span>':''}<strong>${user}:</strong> ${text}`;
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+function updateRanking(){
+  const bar=document.getElementById('ranking-bar');
+  const sorted=Object.entries(superChatTotals).sort((a,b)=>b-a);
+  bar.innerHTML=sorted.map(([u,amt],i)=>`<div class="rank-pill">🏆 ${i+1}位 ${u} ¥${amt.toLocaleString()}</div>`).join('');
+}
+function sendReaction(emoji){
+  const layer=document.getElementById('reaction-layer');
+  const span=document.createElement('span');
+  span.className='float-emoji';span.textContent=emoji;
+  span.style.left=(20+Math.random()*60)+'%';
+  layer.appendChild(span);
+  setTimeout(()=>span.remove(),2000);
+}
+function startLiveSimulation(){
+  let viewers=Math.floor(Math.random()*20)+15;
+  document.getElementById('viewer-count').textContent='👁 '+viewers;
+  viewerTimer=setInterval(()=>{
+    viewers=Math.max(5,viewers+Math.floor(Math.random()*7)-3);
+    document.getElementById('viewer-count').textContent='👁 '+viewers;
+  },3000);
+  const botMsgs=['初見です！','音質めっちゃクリア！','こんばんは〜！','最高！👏','待ってました！'];
+  const botNames=['ケンタ','ユイ','さくら','りょう','Mika'];
+  botTimer=setInterval(()=>{
+    if(Math.random()>0.4){
+      appendChat(botNames[Math.floor(Math.random()*botNames.length)],botMsgs[Math.floor(Math.random()*botMsgs.length)],Math.random()>0.6);
+      if(Math.random()>0.5)sendReaction(['❤️','🔥','👏'][Math.floor(Math.random()*3)]);
+    }
+  },4000);
+}
 </script>
 </body>
 </html>
