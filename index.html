@@ -550,6 +550,12 @@ function startLiveSimulation(){
   },4000);
 }
 </script>
+<script>
+window.onerror = function(msg, url, line) {
+  alert("エラー発見: " + msg + " (" + line + "行目)");
+};
+</script>
+
 </body>
 </html>
 
