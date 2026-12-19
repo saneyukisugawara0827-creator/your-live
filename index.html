@@ -3,243 +3,258 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>yourmail ライブ＆チャット</title>
+  <title>yourmail Live - YouTube Style</title>
   <style>
-    :root { --bg: #0f172a; --panel: #1e293b; --accent: #3b82f6; --live: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-    header { background: var(--panel); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    .brand { font-weight: bold; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
-    .badge { background: #334155; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; }
-    .badge.live { background: var(--live); }
-    .mode-switch { display: flex; gap: 6px; }
-    .mode-switch button { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
-    .sub-bar { background: #162032; padding: 8px 16px; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    .sub-bar input { background: var(--bg); border: 1px solid #475569; color: var(--text); padding: 4px 8px; border-radius: 6px; width: 130px; }
-    .live-section { background: #000; position: relative; width: 100%; max-height: 38vh; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    :root { --bg: #0f0f0f; --panel: #1f1f1f; --chip: #272727; --red: #ff0000; --text: #f1f1f1; --sub: #aaaaaa; --border: #303030; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); overflow: hidden; }
+    header { background: var(--bg); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .yt-logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.5px; }
+    .yt-icon { background: var(--red); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; }
+    .studio-btn { background: var(--chip); color: var(--text); border: 1px solid #3f3f3f; padding: 6px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; }
+    .player-wrap { background: #000; position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 34vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     video { width: 100%; height: 100%; object-fit: cover; }
-    .video-placeholder { position: absolute; color: var(--muted); font-size: 0.88rem; text-align: center; padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-    .controls { background: var(--panel); padding: 10px 16px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #334155; }
-    button { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    button.btn-live { background: var(--live); }
-    button.btn-sub { background: #334155; }
-    .chat-area { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { background: var(--panel); padding: 8px 12px; border-radius: 12px; max-width: 85%; word-break: break-word; font-size: 0.92rem; }
-    .msg.mine { align-self: flex-end; background: #1d4ed8; }
-    .msg.system { align-self: center; background: transparent; color: var(--muted); font-size: 0.8rem; }
-    .msg-meta { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 2px; display: flex; gap: 6px; }
-    .streamer-tag { background: var(--live); color: #fff; padding: 0 5px; border-radius: 4px; font-size: 0.65rem; }
-    .chat-input-bar { background: var(--panel); padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #334155; }
-    .chat-input-bar input { flex: 1; background: var(--bg); border: 1px solid #475569; color: var(--text); padding: 10px 12px; border-radius: 99px; font-size: 16px; }
+    .live-pill { position: absolute; top: 10px; left: 10px; background: rgba(204,0,0,0.9); color: #fff; font-size: 0.7rem; font-weight: bold; padding: 2px 8px; border-radius: 4px; display: none; align-items: center; gap: 5px; }
+    .live-pill.on { display: flex; }
+    .viewer-pill { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; }
+    .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; font-size: 0.88rem; color: var(--sub); }
+    .video-info { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .stream-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+    .title-edit { display: none; gap: 6px; margin-bottom: 8px; }
+    .title-edit input { flex: 1; background: var(--panel); border: 1px solid #444; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+    .channel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .channel-left { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #ff0000, #ff6b00); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; color: #fff; }
+    .ch-name { font-size: 0.9rem; font-weight: 700; }
+    .ch-sub { font-size: 0.72rem; color: var(--sub); }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    .chip-btn { background: var(--chip); color: var(--text); border: none; padding: 6px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .chip-btn.subbed { background: #fff; color: #0f0f0f; }
+    .studio-bar { display: none; padding: 8px 14px; background: #181818; border-bottom: 1px solid var(--border); gap: 8px; }
+    .studio-bar button { flex: 1; padding: 8px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.82rem; color: #fff; background: var(--chip); }
+    .studio-bar button.start { background: var(--red); }
+    .chat-header { padding: 6px 14px; font-size: 0.78rem; font-weight: 700; color: var(--sub); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .chat-list { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-item { font-size: 0.86rem; line-height: 1.35; display: flex; gap: 8px; align-items: flex-start; }
+    .chat-dot { width: 22px; height: 22px; border-radius: 50%; background: #3b82f6; color: #fff; font-size: 0.7rem; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chat-author { color: var(--sub); font-weight: 600; font-size: 0.78rem; margin-right: 6px; }
+    .chat-author.owner { background: #ffd600; color: #000; padding: 1px 6px; border-radius: 99px; }
+    .chat-sys { color: var(--sub); font-size: 0.76rem; text-align: center; padding: 2px 0; }
+    .chat-form { padding: 8px 12px; background: var(--bg); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
+    .name-in { width: 76px; background: var(--chip); border: none; color: var(--text); padding: 8px 10px; border-radius: 99px; font-size: 13px; }
+    .msg-in { flex: 1; background: var(--chip); border: none; color: var(--text); padding: 8px 14px; border-radius: 99px; font-size: 16px; }
+    .send-btn { background: transparent; color: #3ea6ff; border: none; font-weight: 700; font-size: 0.9rem; padding: 6px 8px; }
+    .heart { position: fixed; right: 24px; bottom: 80px; font-size: 1.6rem; pointer-events: none; animation: floatUp 1.4s ease-out forwards; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-180px) scale(1.3); } }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">yourmail Live <span id="statusBadge" class="badge">接続中</span></div>
-    <div class="mode-switch">
-      <button id="switchStreamBtn" class="btn-sub">配信スタジオへ</button>
-      <button id="switchViewBtn" class="btn-sub" style="display:none;">視聴モードへ</button>
-    </div>
+    <div class="yt-logo"><span class="yt-icon">▶</span> yourmail Live</div>
+    <button id="modeBtn" class="studio-btn">配信スタジオ</button>
   </header>
-  <div class="sub-bar">
-    <div id="nameBox">表示名: <input type="text" id="userNameInput" value="視聴者" /></div>
-    <div id="infoText" style="font-size: 0.75rem; color: var(--muted);">自動視聴モード</div>
-  </div>
-  <div class="live-section">
+  <div class="player-wrap">
     <video id="videoPlayer" autoplay playsinline webkit-playsinline></video>
-    <div id="videoPlaceholder" class="video-placeholder">
-      <div id="placeholderText">yourmail の配信を待機しています...</div>
-      <button id="unmuteBtn" style="display:none; background:#ef4444;">音声をオンにする</button>
+    <div id="livePill" class="live-pill">● LIVE</div>
+    <div id="viewerPill" class="viewer-pill">0人が視聴中</div>
+    <div id="overlay" class="overlay">
+      <div id="overlayText">yourmail のライブ配信を待機しています...</div>
+      <button id="unmuteBtn" class="chip-btn" style="display:none; background:var(--red); color:#fff;">🔊 音声をオンにする</button>
+      <button id="reconnBtn" class="chip-btn">再読み込み</button>
     </div>
   </div>
-  <div id="streamerControls" class="controls" style="display:none;">
-    <button id="startCamBtn" class="btn-live" style="flex:1;">カメラ配信を開始</button>
-    <button id="stopLiveBtn" class="btn-sub" style="display:none; flex:1;">配信終了</button>
+  <div class="video-info">
+    <div id="titleDisplay" class="stream-title">【雑談・音楽】yourmail ライブ配信！</div>
+    <div id="titleEditBox" class="title-edit">
+      <input type="text" id="titleInput" value="【雑談・音楽】yourmail ライブ配信！" />
+      <button id="setTitleBtn" class="chip-btn">変更</button>
+    </div>
+    <div class="channel-row">
+      <div class="channel-left">
+        <div class="avatar">Y</div>
+        <div>
+          <div class="ch-name">yourmail</div>
+          <div id="subCountText" class="ch-sub">登録者 1.2万人</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="likeBtn" class="chip-btn">👍 <span id="likeCount">0</span></button>
+        <button id="subBtn" class="chip-btn subbed">チャンネル登録</button>
+      </div>
+    </div>
   </div>
-  <div id="viewerControls" class="controls">
-    <button id="reconnectBtn" class="btn-sub" style="width:100%;">再接続する</button>
+  <div id="studioBar" class="studio-bar">
+    <button id="startBtn" class="start">配信開始</button>
+    <button id="flipBtn" style="display:none;">カメラ切替</button>
+    <button id="stopBtn" style="display:none;">配信終了</button>
   </div>
-  <div id="chatArea" class="chat-area">
-    <div class="msg system">プログラムを読み込んでいます...</div>
+  <div class="chat-header">
+    <span>トップチャット</span>
+    <span id="connStatus" style="font-weight:normal;">接続中...</span>
   </div>
-  <form id="chatForm" class="chat-input-bar">
-    <input type="text" id="chatInput" placeholder="メッセージを入力..." autocomplete="off" required />
-    <button type="submit">送信</button>
+  <div id="chatList" class="chat-list"></div>
+  <form id="chatForm" class="chat-form">
+    <input type="text" id="userIn" class="name-in" value="リスナー" />
+    <input type="text" id="msgIn" class="msg-in" placeholder="チャットに参加..." autocomplete="off" required />
+    <button type="submit" class="send-btn">送信</button>
   </form>
   <script>
-    const STREAM_ID = 'yourmail-live';
-    const STREAMER_ACCOUNT = 'yourmail';
-    const statusBadge = document.getElementById('statusBadge');
-    const switchStreamBtn = document.getElementById('switchStreamBtn');
-    const switchViewBtn = document.getElementById('switchViewBtn');
-    const nameBox = document.getElementById('nameBox');
-    const userNameInput = document.getElementById('userNameInput');
-    const infoText = document.getElementById('infoText');
-    const videoPlayer = document.getElementById('videoPlayer');
-    const videoPlaceholder = document.getElementById('videoPlaceholder');
-    const placeholderText = document.getElementById('placeholderText');
-    const unmuteBtn = document.getElementById('unmuteBtn');
-    const streamerControls = document.getElementById('streamerControls');
-    const viewerControls = document.getElementById('viewerControls');
-    const startCamBtn = document.getElementById('startCamBtn');
-    const stopLiveBtn = document.getElementById('stopLiveBtn');
-    const reconnectBtn = document.getElementById('reconnectBtn');
-    const chatArea = document.getElementById('chatArea');
-    const chatForm = document.getElementById('chatForm');
-    const chatInput = document.getElementById('chatInput');
+    const STREAM_ID = 'yourmail-live', OWNER = 'yourmail';
+    const $ = id => document.getElementById(id);
+    let peer = null, isOwner = false, isLive = false, stream = null, conns = [], hostConn = null;
+    let likes = 0, subbed = false, facing = 'user', currentTitle = '【雑談・音楽】yourmail ライブ配信！';
 
-    let peer = null, isStreamerMode = false, isLive = false, localStream = null, connections = [], hostConnection = null;
-    window.addEventListener('beforeunload', cleanupPeer);
-
+    window.addEventListener('beforeunload', resetPeer);
     const sdk = document.createElement('script');
     sdk.src = ['ht', 'tps://', 'cdnjs', '.cloudflare', '.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'].join('');
-    sdk.onload = () => initViewerMode();
-    sdk.onerror = () => alert('通信プログラムの読み込みに失敗しました。ネット接続を確認してください。');
+    sdk.onload = startViewer;
+    sdk.onerror = () => alert('通信プログラムの読み込みに失敗しました');
     document.head.appendChild(sdk);
 
-    function cleanupPeer() {
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      if (hostConnection) { hostConnection.close(); hostConnection = null; }
-      connections = []; isLive = false; videoPlayer.srcObject = null; videoPlaceholder.style.display = 'flex'; unmuteBtn.style.display = 'none';
+    function resetPeer() {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      if (hostConn) { hostConn.close(); hostConn = null; }
+      conns = []; isLive = false; $('videoPlayer').srcObject = null;
+      $('overlay').style.display = 'flex'; $('unmuteBtn').style.display = 'none'; $('livePill').classList.remove('on');
       if (peer) { peer.destroy(); peer = null; }
-    }    function initViewerMode() {
-      cleanupPeer(); isStreamerMode = false;
-      switchStreamBtn.style.display = 'inline-block'; switchViewBtn.style.display = 'none';
-      streamerControls.style.display = 'none'; viewerControls.style.display = 'flex';
-      nameBox.style.display = 'block';
-      if (userNameInput.value === STREAMER_ACCOUNT) userNameInput.value = '視聴者';
-      infoText.textContent = '自動視聴モード'; placeholderText.textContent = 'yourmail の配信を待機しています...';
+    }
+    function startViewer() {
+      resetPeer(); isOwner = false;
+      $('modeBtn').textContent = '配信スタジオ'; $('studioBar').style.display = 'none';
+      $('titleEditBox').style.display = 'none'; $('userIn').style.display = 'block';
+      $('reconnBtn').style.display = 'inline-flex'; $('overlayText').textContent = 'yourmail のライブ配信を待機しています...';
       peer = new Peer();
-      peer.on('open', connectToStream);
-      peer.on('call', (call) => {
+      peer.on('open', connectHost);
+      peer.on('call', call => {
         call.answer();
-        call.on('stream', (remoteStream) => {
-          videoPlayer.srcObject = remoteStream; videoPlayer.muted = true; videoPlayer.play().catch(() => {});
-          videoPlaceholder.style.display = 'flex'; placeholderText.textContent = ''; unmuteBtn.style.display = 'inline-block';
+        call.on('stream', remote => {
+          $('videoPlayer').srcObject = remote; $('videoPlayer').muted = true; $('videoPlayer').play().catch(()=>{});
+          $('livePill').classList.add('on'); $('overlay').style.display = 'flex';
+          $('overlayText').textContent = ''; $('unmuteBtn').style.display = 'inline-flex'; $('reconnBtn').style.display = 'none';
         });
       });
-      peer.on('error', () => {
-        statusBadge.textContent = '配信待機中'; statusBadge.classList.remove('live');
-        placeholderText.textContent = '現在 yourmail は配信していません。開始後に「再接続する」を押してください。';
+      peer.on('error', () => { $('connStatus').textContent = '配信待機中'; $('overlayText').textContent = '現在オフラインです。配信開始後に再読み込みを押してください。'; });
+    }
+
+    function connectHost() {
+      if (isOwner || !peer) return;
+      if (hostConn) hostConn.close();
+      $('connStatus').textContent = '接続中...';
+      hostConn = peer.connect(STREAM_ID);
+      hostConn.on('open', () => { $('connStatus').textContent = 'チャット接続済み'; addSys('チャットルームに入室しました'); });
+      hostConn.on('data', d => {
+        if (d.type === 'chat') addChat(d.user, d.text, d.owner);
+        if (d.type === 'meta') { currentTitle = d.title; likes = d.likes; $('titleDisplay').textContent = currentTitle; $('likeCount').textContent = likes; $('viewerPill').textContent = d.viewers + '人が視聴中'; }
+        if (d.type === 'like') { likes = d.likes; $('likeCount').textContent = likes; spawnHeart(); }
+        if (d.type === 'end') { $('livePill').classList.remove('on'); $('overlay').style.display = 'flex'; $('overlayText').textContent = '配信は終了しました'; $('reconnBtn').style.display = 'inline-flex'; }
       });
     }
 
-    function connectToStream() {
-      if (isStreamerMode || !peer) return;
-      if (hostConnection) hostConnection.close();
-      statusBadge.textContent = '接続中...'; statusBadge.classList.remove('live');
-      hostConnection = peer.connect(STREAM_ID);
-      hostConnection.on('open', () => {
-        statusBadge.textContent = '入室済み'; statusBadge.classList.add('live');
-        appendSystem('yourmail の配信ルームに接続しました！');
-      });
-      hostConnection.on('data', (data) => {
-        if (data.type === 'chat') appendMessage(data.user, data.text, false, data.isStreamer);
-        else if (data.type === 'end') {
-          videoPlayer.srcObject = null; videoPlaceholder.style.display = 'flex'; placeholderText.textContent = '配信は終了しました。';
-          statusBadge.textContent = '終了'; statusBadge.classList.remove('live'); appendSystem('配信者が配信を終了しました。');
-        }
-      });
-      hostConnection.on('close', () => { statusBadge.textContent = 'オフライン'; statusBadge.classList.remove('live'); });
-    }
+    $('unmuteBtn').onclick = () => { $('videoPlayer').muted = false; $('overlay').style.display = 'none'; };
+    $('reconnBtn').onclick = connectHost;
 
-    unmuteBtn.addEventListener('click', () => { videoPlayer.muted = false; videoPlaceholder.style.display = 'none'; unmuteBtn.style.display = 'none'; });
-    reconnectBtn.addEventListener('click', connectToStream);
-
-    function initStreamerMode() {
-      cleanupPeer(); isStreamerMode = true;
-      switchStreamBtn.style.display = 'none'; switchViewBtn.style.display = 'inline-block';
-      streamerControls.style.display = 'flex'; viewerControls.style.display = 'none';
-      startCamBtn.style.display = 'inline-block'; stopLiveBtn.style.display = 'none';
-      nameBox.style.display = 'none'; infoText.textContent = '視聴者: 0人';
-      statusBadge.textContent = '配信準備中'; statusBadge.classList.remove('live');
-      placeholderText.textContent = '「カメラ配信を開始」を押してください';
+    function startStudio() {
+      resetPeer(); isOwner = true;
+      $('modeBtn').textContent = '視聴画面へ'; $('studioBar').style.display = 'flex';
+      $('titleEditBox').style.display = 'flex'; $('userIn').style.display = 'none';
+      $('reconnBtn').style.display = 'none'; $('overlayText').textContent = '「配信開始」を押すとライブが始まります';
       peer = new Peer(STREAM_ID);
-      peer.on('open', () => appendSystem('配信スタジオ（yourmail）を起動しました。'));
-      peer.on('error', (err) => {
-        if (err.type === 'unavailable-id') {
-          appendSystem('エラー: すでに別の画面で yourmail が配信中です。他のタブを閉じて10秒後に再読み込みしてください。');
-        } else {
-          appendSystem('通信エラーが発生しました: ' + err.type);
-        }
-      });
-      peer.on('connection', (conn) => {
-        connections.push(conn); updateViewerCount();
-        conn.on('open', () => { if (isLive && localStream) peer.call(conn.peer, localStream); });
-        conn.on('data', (data) => {
-          if (data.type === 'chat') {
-            appendMessage(data.user, data.text, false, false);
-            connections.forEach(c => { if (c.peer !== conn.peer && c.open) c.send(data); });
-          }
+      peer.on('open', () => { $('connStatus').textContent = 'スタジオ待機中'; addSys('配信スタジオ（yourmail）を起動しました'); });
+      peer.on('error', () => addSys('エラー: 別のタブで開いている場合は閉じて再読み込みしてください'));
+      peer.on('connection', c => {
+        conns.push(c); broadcastMeta();
+        c.on('open', () => { c.send({ type: 'meta', title: currentTitle, likes, viewers: conns.length }); if (isLive && stream) peer.call(c.peer, stream); });
+        c.on('data', d => {
+          if (d.type === 'chat') { addChat(d.user, d.text, false); conns.forEach(x => { if (x.peer !== c.peer && x.open) x.send(d); }); }
+          if (d.type === 'like') { likes++; $('likeCount').textContent = likes; spawnHeart(); conns.forEach(x => { if (x.open) x.send({ type: 'like', likes }); }); }
         });
-        conn.on('close', () => { connections = connections.filter(c => c.peer !== conn.peer); updateViewerCount(); });
+        c.on('close', () => { conns = conns.filter(x => x.peer !== c.peer); broadcastMeta(); });
       });
     }
 
-    function updateViewerCount() { if (isStreamerMode) infoText.textContent = `視聴者: ${connections.length}人`; }
+    function broadcastMeta() {
+      $('viewerPill').textContent = conns.length + '人が視聴中';
+      conns.forEach(c => { if (c.open) c.send({ type: 'meta', title: currentTitle, likes, viewers: conns.length }); });
+    }
 
-    async function startBroadcast() {
+    async function goLive() {
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
-        videoPlayer.srcObject = localStream; videoPlayer.muted = true; await videoPlayer.play();
-        videoPlaceholder.style.display = 'none'; isLive = true;
-        statusBadge.textContent = 'LIVE配信中'; statusBadge.classList.add('live');
-        startCamBtn.style.display = 'none'; stopLiveBtn.style.display = 'inline-block';
-        appendSystem('ライブ配信を開始しました！');
-        connections.forEach(conn => { if (conn.open) peer.call(conn.peer, localStream); });
-        const track = localStream.getVideoTracks()[0];
-        if (track) track.onended = stopBroadcast;
-      } catch (err) { alert('カメラの起動に失敗しました（設定でSafariのカメラ許可を確認してください）: ' + err.message); }
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: true });
+        $('videoPlayer').srcObject = stream; $('videoPlayer').muted = true; await $('videoPlayer').play();
+        $('overlay').style.display = 'none'; $('livePill').classList.add('on'); isLive = true;
+        $('startBtn').style.display = 'none'; $('flipBtn').style.display = 'block'; $('stopBtn').style.display = 'block';
+        $('connStatus').textContent = 'LIVE配信中'; addSys('ライブ配信を開始しました！');
+        conns.forEach(c => { if (c.open) peer.call(c.peer, stream); });
+      } catch (e) { alert('カメラを起動できませんでした: ' + e.message); }
     }
 
-    function stopBroadcast() {
-      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-      videoPlayer.srcObject = null; videoPlaceholder.style.display = 'flex'; placeholderText.textContent = '配信を終了しました'; isLive = false;
-      statusBadge.textContent = '配信終了'; statusBadge.classList.remove('live');
-      startCamBtn.style.display = 'inline-block'; stopLiveBtn.style.display = 'none';
-      connections.forEach(c => { if (c.open) c.send({ type: 'end' }); });
-      appendSystem('配信を終了しました。');
+    $('flipBtn').onclick = async () => {
+      facing = facing === 'user' ? 'environment' : 'user';
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      await goLive();
+    };
+
+    $('stopBtn').onclick = () => {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      $('videoPlayer').srcObject = null; $('overlay').style.display = 'flex'; $('overlayText').textContent = '配信を終了しました';
+      $('livePill').classList.remove('on'); isLive = false;
+      $('startBtn').style.display = 'block'; $('flipBtn').style.display = 'none'; $('stopBtn').style.display = 'none';
+      conns.forEach(c => { if (c.open) c.send({ type: 'end' }); });
+      addSys('配信を終了しました');
+    };
+
+    $('startBtn').onclick = goLive;
+    $('modeBtn').onclick = () => isOwner ? startViewer() : startStudio();
+    $('setTitleBtn').onclick = () => { currentTitle = $('titleInput').value.trim() || currentTitle; $('titleDisplay').textContent = currentTitle; broadcastMeta(); };
+
+    $('likeBtn').onclick = () => {
+      spawnHeart();
+      if (isOwner) { likes++; $('likeCount').textContent = likes; conns.forEach(c => { if (c.open) c.send({ type: 'like', likes }); }); }
+      else if (hostConn && hostConn.open) hostConn.send({ type: 'like' });
+      else { likes++; $('likeCount').textContent = likes; }
+    };
+
+    $('subBtn').onclick = () => {
+      subbed = !subbed;
+      $('subBtn').textContent = subbed ? '登録済み ✓' : 'チャンネル登録';
+      $('subBtn').classList.toggle('subbed', !subbed);
+      $('subCountText').textContent = subbed ? '登録者 1.21万人' : '登録者 1.2万人';
+    };
+
+    function spawnHeart() {
+      const h = document.createElement('div'); h.className = 'heart'; h.textContent = '❤️';
+      h.style.right = (16 + Math.random() * 40) + 'px'; document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1400);
     }
 
-    startCamBtn.addEventListener('click', startBroadcast);
-    stopLiveBtn.addEventListener('click', stopBroadcast);
-    switchStreamBtn.addEventListener('click', initStreamerMode);
-    switchViewBtn.addEventListener('click', initViewerMode);
-
-    function appendMessage(user, text, isMine = false, isStreamer = false) {
-      const div = document.createElement('div'); div.className = `msg ${isMine ? 'mine' : ''}`;
-      const tag = isStreamer ? `<span class="streamer-tag">配信者</span>` : '';
-      div.innerHTML = `<div class="msg-meta"><strong>${escapeHtml(user)}</strong>${tag}</div><div>${escapeHtml(text)}</div>`;
-      chatArea.appendChild(div); chatArea.scrollTop = chatArea.scrollHeight;
+    function addChat(user, text, owner) {
+      const row = document.createElement('div'); row.className = 'chat-item';
+      const initial = esc(user.charAt(0).toUpperCase());
+      row.innerHTML = `<div class="chat-dot" style="background:${owner ? '#ff0000' : '#3b82f6'}">${initial}</div><div><span class="chat-author ${owner ? 'owner' : ''}">${esc(user)}</span><span>${esc(text)}</span></div>`;
+      $('chatList').appendChild(row); $('chatList').scrollTop = $('chatList').scrollHeight;
     }
 
-    function appendSystem(text) {
-      const div = document.createElement('div'); div.className = 'msg system'; div.textContent = text;
-      chatArea.appendChild(div); chatArea.scrollTop = chatArea.scrollHeight;
+    function addSys(t) {
+      const d = document.createElement('div'); d.className = 'chat-sys'; d.textContent = t;
+      $('chatList').appendChild(d); $('chatList').scrollTop = $('chatList').scrollHeight;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+    function esc(s) { return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-    chatForm.addEventListener('submit', (e) => {
+    $('chatForm').onsubmit = e => {
       e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text) return;
-      if (isStreamerMode) {
-        const payload = { type: 'chat', user: STREAMER_ACCOUNT, text, isStreamer: true };
-        appendMessage(STREAMER_ACCOUNT, text, true, true);
-        connections.forEach(c => { if (c.open) c.send(payload); });
+      const text = $('msgIn').value.trim(); if (!text) return;
+      if (isOwner) {
+        addChat(OWNER, text, true);
+        conns.forEach(c => { if (c.open) c.send({ type: 'chat', user: OWNER, text, owner: true }); });
       } else {
-        const user = userNameInput.value.trim() || '視聴者';
-        const payload = { type: 'chat', user, text, isStreamer: false };
-        appendMessage(user, text, true, false);
-        if (hostConnection && hostConnection.open) hostConnection.send(payload);
-        else appendSystem('配信ルームに接続されていないため送信できませんでした。');
+        const user = $('userIn').value.trim() || 'リスナー';
+        addChat(user, text, false);
+        if (hostConn && hostConn.open) hostConn.send({ type: 'chat', user, text, owner: false });
+        else addSys('配信に接続されていないため送信できませんでした');
       }
-      chatInput.value = '';
-    });
+      $('msgIn').value = '';
+    };
   </script>
 </body>
 </html>
-
