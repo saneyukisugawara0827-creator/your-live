@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>yourmail ライブ＆チャット</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --accent: #3b82f6; --live: #ef4444; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    header { background: var(--panel); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .brand { font-weight: bold; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #334155; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; }
+    .badge.live { background: var(--live); }
+    .mode-switch { display: flex; gap: 6px; }
+    .mode-switch button { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
+    .sub-bar { background: #162032; padding: 8px 16px; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+    .sub-bar input { background: var(--bg); border: 1px solid #475569; color: var(--text); padding: 4px 8px; border-radius: 6px; width: 130px; }
+    .live-section { background: #000; position: relative; width: 100%; max-height: 38vh; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .video-placeholder { position: absolute; color: var(--muted); font-size: 0.88rem; text-align: center; padding: 16px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    .controls { background: var(--panel); padding: 10px 16px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #334155; }
+    button { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    button.btn-live { background: var(--live); }
+    button.btn-sub { background: #334155; }
+    .chat-area { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { background: var(--panel); padding: 8px 12px; border-radius: 12px; max-width: 85%; word-break: break-word; font-size: 0.92rem; }
+    .msg.mine { align-self: flex-end; background: #1d4ed8; }
+    .msg.system { align-self: center; background: transparent; color: var(--muted); font-size: 0.8rem; }
+    .msg-meta { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 2px; display: flex; gap: 6px; }
+    .streamer-tag { background: var(--live); color: #fff; padding: 0 5px; border-radius: 4px; font-size: 0.65rem; }
+    .chat-input-bar { background: var(--panel); padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #334155; }
+    .chat-input-bar input { flex: 1; background: var(--bg); border: 1px solid #475569; color: var(--text); padding: 10px 12px; border-radius: 99px; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">yourmail Live <span id="statusBadge" class="badge">接続中</span></div>
+    <div class="mode-switch">
+      <button id="switchStreamBtn" class="btn-sub">配信スタジオへ</button>
+      <button id="switchViewBtn" class="btn-sub" style="display:none;">視聴モードへ</button>
+    </div>
+  </header>
+  <div class="sub-bar">
+    <div id="nameBox">表示名: <input type="text" id="userNameInput" value="視聴者" /></div>
+    <div id="infoText" style="font-size: 0.75rem; color: var(--muted);">自動視聴モード</div>
+  </div>
+  <div class="live-section">
+    <video id="videoPlayer" autoplay playsinline></video>
+    <div id="videoPlaceholder" class="video-placeholder">
+      <div id="placeholderText">yourmail の配信を待機しています...</div>
+      <button id="unmuteBtn" style="display:none; background:#ef4444;">音声をオンにする</button>
+    </div>
+  </div>
+  <div id="streamerControls" class="controls" style="display:none;">
+    <button id="startCamBtn" class="btn-live">カメラ配信</button>
+    <button id="startScreenBtn" class="btn-sub">画面共有</button>
+    <button id="stopLiveBtn" class="btn-sub" style="display:none;">配信終了</button>
+  </div>
+  <div id="viewerControls" class="controls">
+    <button id="reconnectBtn" class="btn-sub" style="width:100%;">再接続する</button>
+  </div>
+  <div id="chatArea" class="chat-area">
+    <div class="msg system">yourmail のルームに接続しています...</div>
+  </div>
+  <form id="chatForm" class="chat-input-bar">
+    <input type="text" id="chatInput" placeholder="メッセージを入力..." autocomplete="off" required />
+    <button type="submit">送信</button>
+  </form>
+  <script>
+    const STREAM_ID = 'yourmail-live';
+    const STREAMER_ACCOUNT = 'yourmail';
+    const statusBadge = document.getElementById('statusBadge');
+    const switchStreamBtn = document.getElementById('switchStreamBtn');
+    const switchViewBtn = document.getElementById('switchViewBtn');
+    const nameBox = document.getElementById('nameBox');
+    const userNameInput = document.getElementById('userNameInput');
+    const infoText = document.getElementById('infoText');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const videoPlaceholder = document.getElementById('videoPlaceholder');
+    const placeholderText = document.getElementById('placeholderText');
+    const unmuteBtn = document.getElementById('unmuteBtn');
+    const streamerControls = document.getElementById('streamerControls');
+    const viewerControls = document.getElementById('viewerControls');
+    const startCamBtn = document.getElementById('startCamBtn');
+    const startScreenBtn = document.getElementById('startScreenBtn');
+    const stopLiveBtn = document.getElementById('stopLiveBtn');
+    const reconnectBtn = document.getElementById('reconnectBtn');
+    const chatArea = document.getElementById('chatArea');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+
+    let peer = null, isStreamerMode = false, isLive = false, localStream = null, connections = [], hostConnection = null;
+    initViewerMode();
+
+    function cleanupPeer() {
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      if (hostConnection) { hostConnection.close(); hostConnection = null; }
+      connections = []; isLive = false; videoPlayer.srcObject = null; videoPlaceholder.style.display = 'flex'; unmuteBtn.style.display = 'none';
+      if (peer) { peer.destroy(); peer = null; }
+    }
+    function initViewerMode() {
+      cleanupPeer(); isStreamerMode = false;
+      switchStreamBtn.style.display = 'inline-block'; switchViewBtn.style.display = 'none';
+      streamerControls.style.display = 'none'; viewerControls.style.display = 'flex';
+      nameBox.style.display = 'block';
+      if (userNameInput.value === STREAMER_ACCOUNT) userNameInput.value = '視聴者';
+      infoText.textContent = '自動視聴モード'; placeholderText.textContent = 'yourmail の配信を待機しています...';
+      peer = new Peer();
+      peer.on('open', connectToStream);
+      peer.on('call', (call) => {
+        call.answer();
+        call.on('stream', (remoteStream) => {
+          videoPlayer.srcObject = remoteStream; videoPlayer.muted = true; videoPlayer.play().catch(() => {});
+          videoPlaceholder.style.display = 'flex'; placeholderText.textContent = ''; unmuteBtn.style.display = 'inline-block';
+        });
+      });
+      peer.on('error', () => {
+        statusBadge.textContent = '配信待機中'; statusBadge.classList.remove('live');
+        placeholderText.textContent = '現在 yourmail は配信していません。開始後に「再接続する」を押してください。';
+      });
+    }
+
+    function connectToStream() {
+      if (isStreamerMode || !peer) return;
+      if (hostConnection) hostConnection.close();
+      statusBadge.textContent = '接続中...'; statusBadge.classList.remove('live');
+      hostConnection = peer.connect(STREAM_ID);
+      hostConnection.on('open', () => {
+        statusBadge.textContent = '入室済み'; statusBadge.classList.add('live');
+        appendSystem('yourmail の配信ルームに接続しました！');
+      });
+      hostConnection.on('data', (data) => {
+        if (data.type === 'chat') appendMessage(data.user, data.text, false, data.isStreamer);
+        else if (data.type === 'end') {
+          videoPlayer.srcObject = null; videoPlaceholder.style.display = 'flex'; placeholderText.textContent = '配信は終了しました。';
+          statusBadge.textContent = '終了'; statusBadge.classList.remove('live'); appendSystem('配信者が配信を終了しました。');
+        }
+      });
+      hostConnection.on('close', () => { statusBadge.textContent = 'オフライン'; statusBadge.classList.remove('live'); });
+    }
+
+    unmuteBtn.addEventListener('click', () => { videoPlayer.muted = false; videoPlaceholder.style.display = 'none'; unmuteBtn.style.display = 'none'; });
+    reconnectBtn.addEventListener('click', connectToStream);
+
+    function initStreamerMode() {
+      cleanupPeer(); isStreamerMode = true;
+      switchStreamBtn.style.display = 'none'; switchViewBtn.style.display = 'inline-block';
+      streamerControls.style.display = 'flex'; viewerControls.style.display = 'none';
+      startCamBtn.style.display = 'inline-block'; startScreenBtn.style.display = 'inline-block'; stopLiveBtn.style.display = 'none';
+      nameBox.style.display = 'none'; infoText.textContent = '視聴者: 0人';
+      statusBadge.textContent = '配信準備中'; statusBadge.classList.remove('live');
+      placeholderText.textContent = 'カメラまたは画面共有を押して配信開始';
+      peer = new Peer(STREAM_ID);
+      peer.on('open', () => appendSystem('配信スタジオ（yourmail）を起動しました。'));
+      peer.on('error', () => appendSystem('エラー: すでに別の画面で yourmail が配信中です。'));
+      peer.on('connection', (conn) => {
+        connections.push(conn); updateViewerCount();
+        conn.on('open', () => { if (isLive && localStream) peer.call(conn.peer, localStream); });
+        conn.on('data', (data) => {
+          if (data.type === 'chat') {
+            appendMessage(data.user, data.text, false, false);
+            connections.forEach(c => { if (c.peer !== conn.peer && c.open) c.send(data); });
+          }
+        });
+        conn.on('close', () => { connections = connections.filter(c => c.peer !== conn.peer); updateViewerCount(); });
+      });
+    }
+
+    function updateViewerCount() { if (isStreamerMode) infoText.textContent = `視聴者: ${connections.length}人`; }
+
+    async function startBroadcast(useScreen = false) {
+      try {
+        localStream = useScreen ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }) : await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        videoPlayer.srcObject = localStream; videoPlayer.muted = true; videoPlaceholder.style.display = 'none'; isLive = true;
+        statusBadge.textContent = 'LIVE配信中'; statusBadge.classList.add('live');
+        startCamBtn.style.display = 'none'; startScreenBtn.style.display = 'none'; stopLiveBtn.style.display = 'inline-block';
+        appendSystem('ライブ配信を開始しました！');
+        connections.forEach(conn => { if (conn.open) peer.call(conn.peer, localStream); });
+        const track = localStream.getVideoTracks()[0];
+        if (track) track.onended = stopBroadcast;
+      } catch (err) { alert('カメラまたは画面の取得に失敗しました: ' + err.message); }
+    }
+
+    function stopBroadcast() {
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      videoPlayer.srcObject = null; videoPlaceholder.style.display = 'flex'; placeholderText.textContent = '配信を終了しました'; isLive = false;
+      statusBadge.textContent = '配信終了'; statusBadge.classList.remove('live');
+      startCamBtn.style.display = 'inline-block'; startScreenBtn.style.display = 'inline-block'; stopLiveBtn.style.display = 'none';
+      connections.forEach(c => { if (c.open) c.send({ type: 'end' }); });
+      appendSystem('配信を終了しました。');
+    }
+
+    startCamBtn.addEventListener('click', () => startBroadcast(false));
+    startScreenBtn.addEventListener('click', () => startBroadcast(true));
+    stopLiveBtn.addEventListener('click', stopBroadcast);
+    switchStreamBtn.addEventListener('click', initStreamerMode);
+    switchViewBtn.addEventListener('click', initViewerMode);
+
+    function appendMessage(user, text, isMine = false, isStreamer = false) {
+      const div = document.createElement('div'); div.className = `msg ${isMine ? 'mine' : ''}`;
+      const tag = isStreamer ? `<span class="streamer-tag">配信者</span>` : '';
+      div.innerHTML = `<div class="msg-meta"><strong>${escapeHtml(user)}</strong>${tag}</div><div>${escapeHtml(text)}</div>`;
+      chatArea.appendChild(div); chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function appendSystem(text) {
+      const div = document.createElement('div'); div.className = 'msg system'; div.textContent = text;
+      chatArea.appendChild(div); chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      if (isStreamerMode) {
+        const payload = { type: 'chat', user: STREAMER_ACCOUNT, text, isStreamer: true };
+        appendMessage(STREAMER_ACCOUNT, text, true, true);
+        connections.forEach(c => { if (c.open) c.send(payload); });
+      } else {
+        const user = userNameInput.value.trim() || '視聴者';
+        const payload = { type: 'chat', user, text, isStreamer: false };
+        appendMessage(user, text, true, false);
+        if (hostConnection && hostConnection.open) hostConnection.send(payload);
+        else appendSystem('配信ルームに接続されていないため送信できませんでした。');
+      }
+      chatInput.value = '';
+    });
+  </script>
+</body>
+</html>
