@@ -336,3 +336,41 @@ function setSlp(m){
   if(!m){b.textContent='💤';return alert('スリープタイマーを解除しました')}
   b.textContent='💤'+m+'m';slpTm=setTimeout(()=>{pl.pause();spLive(1);document.getElementById('mp-b').textContent='▶';b.textContent='💤'},m*60000);alert(m+'分後に自動停止します');
 }
+  function togAuth(){if(unl){unl=0;document.getElementById('sc-box').style.display='none';document.getElementById('b-lock').textContent='🔒 ロック解除'}else{document.getElementById('au-i').value='';openM('m-au')}}
+function chkAu(){if(document.getElementById('au-i').value===(localStorage.getItem('yp')||'000-000-00')){unl=1;closeM('m-au');document.getElementById('sc-box').style.display='block';document.getElementById('b-lock').textContent='🔓 ロック'}else alert('暗証番号が違います')}
+async function stLive(m){
+  spLive(1);lmd=m;
+  try{
+    stm=await navigator.mediaDevices.getUserMedia(m==='cam'?{video:{facingMode:fac},audio:true}:{video:false,audio:true});
+    document.getElementById('lv').srcObject=stm;document.getElementById('ro').classList.toggle('active',m==='rad');
+    chunks=[];rec=new MediaRecorder(stm);rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data)};
+    rec.onstop=()=>{
+      if(!chunks.length)return;const blob=new Blob(chunks,{type:m==='cam'?'video/mp4':'audio/mp4'});const tit=document.getElementById('i-tit').value||'ライブアーカイブ';
+      const tx=db.transaction('m','readwrite');tx.objectStore('m').put({id:Date.now(),t:'[アーカイブ] '+tit,kd:'normal',tp:m==='cam'?'video':'music',ac:'public',b:blob,th:dTh,v:0,l:0,c:[],fav:0});
+      tx.oncomplete=()=>{ldDb();alert('配信録画をホームに保存しました！')};
+    };
+    rec.start();liv=1;document.getElementById('lb').textContent='● REC LIVE';let v=18;document.getElementById('vc').textContent='👁 '+v;
+    tm1=setInterval(()=>{v=Math.max(3,v+Math.floor(Math.random()*5)-2);document.getElementById('vc').textContent='👁 '+v},3000);
+    tm2=setInterval(()=>{if(Math.random()>.4){apC(['ユイ','ケンタ','さくら'][Math.floor(Math.random()*3)],['初見です！','音質最高！','こんばんは〜'][Math.floor(Math.random()*3)],1);rx('❤️')}},4000);
+  }catch(e){alert('カメラ/マイクを許可してください')}
+}
+function swCam(){if(liv&&lmd==='cam'){fac=fac==='user'?'environment':'user';stLive('cam')}}
+function spLive(s){
+  if(rec&&rec.state!=='inactive'){if(s)chunks=[];rec.stop()}if(stm){stm.getTracks().forEach(t=>t.stop());stm=null}
+  document.getElementById('lv').srcObject=null;document.getElementById('ro').classList.remove('active');liv=0;document.getElementById('lb').textContent='OFFLINE';document.getElementById('vc').textContent='👁 0';
+  clearInterval(tm1);clearInterval(tm2);if(!s)apC('システム','配信終了');
+}
+function sChat(){const i=document.getElementById('ci');if(!i.value)return;apC('あなた',i.value,mem);i.value=''}
+function sSc(){
+  const [a,c]=document.getElementById('sc-t').value.split('|'),m=document.getElementById('sc-m').value||'ナイス配信！';
+  apC('あなた',`¥${Number(a).toLocaleString()} ${m}`,mem,c);scs['あなた']=(scs['あなた']||0)+Number(a);
+  document.getElementById('rk').innerHTML=Object.entries(scs).sort((x,y)=>y[1]-x[1]).map(([u,v],i)=>`<div class="rp">🏆${i+1}位 ${u} ¥${v.toLocaleString()}</div>`).join('');
+  document.getElementById('sc-m').value='';closeM('m-sc');rndStats();
+}
+function apC(u,t,m,c){const b=document.getElementById('cb'),d=document.createElement('div');d.className='cm'+(c?' sp':'');if(c)d.style.background=c;d.innerHTML=`${m?'👑':''}<b>${u}:</b> ${t}`;b.appendChild(d);b.scrollTop=b.scrollHeight}
+function rx(e){const s=document.createElement('span');s.className='fe';s.textContent=e;s.style.left=(20+Math.random()*60)+'%';document.getElementById('rl').appendChild(s);setTimeout(()=>s.remove(),2000)}
+init();
+</script>
+</body>
+</html>
+
